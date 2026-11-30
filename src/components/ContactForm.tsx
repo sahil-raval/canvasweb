@@ -15,23 +15,16 @@ import { Honeypot, honeypotValue } from "@/components/Honeypot";
 import { useT } from "@/lib/cms/context";
 import { leadContext, trackLead } from "@/lib/leads";
 
-const formSchema = z.object({
-  name: z.string().min(2, "Please enter your full name"),
-  email: z.string().email("Please enter a valid email address"),
-  phone: z.string().min(8, "Please enter your phone number"),
-  enquiryType: z.string().min(1, "Please select an enquiry type"),
+// Error messages come from Sanity (Site settings > Interface text > Forms).
+const makeSchema = (t: ReturnType<typeof useT>) => z.object({
+  name: z.string().min(2, t("forms.nameError")),
+  email: z.string().email(t("forms.emailError")),
+  phone: z.string().min(8, t("forms.phoneError")),
+  enquiryType: z.string().min(1, t("forms.typeError")),
   message: z.string().optional(),
 });
 
-type FormValues = z.infer<typeof formSchema>;
-
-const enquiryTypes = [
-  "Sell My Property",
-  "Buy a Property",
-  "Market Appraisal",
-  "Property Management",
-  "General Enquiry",
-];
+type FormValues = z.infer<ReturnType<typeof makeSchema>>;
 
 const inputClass =
   "h-12 bg-[#FAF8F5] border border-[#371628]/15 rounded-xl text-gray-800 placeholder:text-gray-400 focus:border-[#371628] focus:ring-1 focus:ring-[#371628]/20 transition-all duration-200 text-sm";
@@ -39,11 +32,12 @@ const inputClass =
 export function ContactForm({ dark = false, formType = "Contact form" }: { dark?: boolean; formType?: string }) {
   const { toast } = useToast();
   const t = useT();
+  const enquiryTypes = [t("forms.typeSell"), t("forms.typeBuy"), t("forms.typeAppraisal"), t("forms.typeManagement"), t("forms.typeGeneral")];
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(makeSchema(t)),
     defaultValues: { name: "", email: "", phone: "", enquiryType: "", message: "" },
   });
 
@@ -52,9 +46,9 @@ export function ContactForm({ dark = false, formType = "Contact form" }: { dark?
     const property = params.get("property");
     if (property) {
       form.setValue("message", `Hi Canvas Real Estate,\n\nI'm interested in the property at:\n${property}\n\nPlease contact me to discuss further.`);
-      form.setValue("enquiryType", "Buy a Property");
+      form.setValue("enquiryType", t("forms.typeBuy"));
     }
-  }, [form]);
+  }, [form]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function onSubmit(data: FormValues, event?: React.BaseSyntheticEvent) {
     setLoading(true);

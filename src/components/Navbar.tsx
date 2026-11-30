@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Phone } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useCms, T } from "@/lib/cms/context";
+import { useCms, useT, T } from "@/lib/cms/context";
 const logoPng = "/images/logo-dark.png";
 
 export function Navbar() {
@@ -13,6 +13,7 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = usePathname();
   const phone = useCms().siteSettings.phone || "0469 131 347";
+  const t = useT();
   const phoneHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
 
   const isHome = location === "/" || location === "/";
@@ -24,13 +25,13 @@ export function Navbar() {
   }, []);
 
   const navLinks = [
-    { label: "Home", href: "/" },
-    { label: "Buy", href: "/listings" },
-    { label: "Sold", href: "/sold" },
-    { label: "Rent", href: "/rent" },
-    { label: "Journal", href: "/journal" },
-    { label: "About Us", href: "/about" },
-    { label: "Contact", href: "/contact" },
+    { label: t("menu.home"), href: "/" },
+    { label: t("menu.buy"), href: "/listings" },
+    { label: t("menu.sold"), href: "/sold" },
+    { label: t("menu.rent"), href: "/rent" },
+    { label: t("menu.journal"), href: "/journal" },
+    { label: t("menu.about"), href: "/about" },
+    { label: t("menu.contact"), href: "/contact" },
   ];
 
   const atTop = isHome && !isScrolled;

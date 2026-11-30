@@ -10,7 +10,7 @@ import {
   Calendar, Shield, PawPrint, Sofa,
 } from "lucide-react";
 import { leadContext, trackLead } from "@/lib/leads";
-import { useCms, T } from "@/lib/cms/context";
+import { useCms, useT, T } from "@/lib/cms/context";
 import { Honeypot, honeypotValue } from "@/components/Honeypot";
 const poojaImg = "/images/agent-pooja-new.jpg";
 const chandraImg = "/images/agent-chandra-new.jpg";
@@ -81,6 +81,7 @@ function Lightbox({ images, current, onClose, onPrev, onNext }: {
 
 /* ─── Enquiry form ───────────────────────────────────────── */
 function EnquiryForm({ address, agentName }: { address: string; agentName: string }) {
+  const t = useT();
   const [sent, setSent]       = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState<string | null>(null);
@@ -96,13 +97,13 @@ function EnquiryForm({ address, agentName }: { address: string; agentName: strin
       const res = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, property: address, enquiryType: "Rent a Property", website: honeypotValue(e.currentTarget), context: leadContext("Rental page") }),
+        body: JSON.stringify({ ...form, property: address, enquiryType: t("forms.typeRent"), website: honeypotValue(e.currentTarget), context: leadContext("Rental page") }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error((body as any).error ?? "Something went wrong");
       }
-      trackLead("Rental page", "Rent a Property");
+      trackLead("Rental page", t("forms.typeRent"));
       setSent(true);
     } catch (err: any) {
       setError(err?.message ?? "Could not send. Please call us directly.");
@@ -171,6 +172,7 @@ function EnquiryForm({ address, agentName }: { address: string; agentName: strin
    MAIN PAGE
 ═══════════════════════════════════════════════════════════ */
 export default function RentalDetail() {
+  const t = useT();
   const { rentals, agents, siteSettings } = useCms();
   const { slug }  = useParams<{ slug: string }>();
   const rental    = rentals.find((item) => item.slug === (slug || ""));
@@ -273,12 +275,15 @@ export default function RentalDetail() {
             </div>
             {/* Stats */}
             {[
-              { icon: Bed,       value: rental.beds,  label: rental.beds === 1 ? "Bedroom" : "Bedrooms" },
-              { icon: Bath,      value: rental.baths, label: rental.baths === 1 ? "Bathroom" : "Bathrooms" },
-              { icon: Car,       value: rental.cars,  label: rental.cars === 1 ? "Car Space" : "Car Spaces" },
+              { icon: Bed,       value: rental.beds,  label: t(rental.beds === 1 ? "listing.bedroom" : "listing.bedrooms") },
+              { icon: Bath,      value: rental.baths, label: t(rental.baths === 1 ? "listing.bathroom" : "listing.bathrooms") },
+              { icon: Car,       value: rental.cars,  label: t(rental.cars === 1 ? "listing.carSpace" : "listing.carSpaces") },
               { icon: Maximize2, value: rental.land,  label: <T k="listing.landSize" /> },
               { icon: Home,      value: rental.type,  label: <T k="listing.propertyType" /> },
-            ].map(({ icon: Icon, value, label }, idx) => (
+            ]
+              // Land has no bedrooms or bathrooms: hide empty or zero values.
+              .filter(({ value }) => value !== undefined && value !== null && value !== 0 && value !== "")
+              .map(({ icon: Icon, value, label }, idx) => (
               <div key={idx} className="py-8 px-6 md:px-10 flex flex-col gap-1">
                 <Icon className="w-4 h-4 text-[#371628]/35 mb-1" strokeWidth={1.5} />
                 <p className="font-serif text-[#2a1f25] text-lg leading-none" style={{ fontVariantNumeric: "tabular-nums" }}>{value}</p>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Facebook, Instagram, Linkedin, Youtube, Mail, Phone, MapPin, ArrowRight } from "lucide-react";
-import { useCms, T } from "@/lib/cms/context";
+import { useCms, useT, T } from "@/lib/cms/context";
 import { LEGAL_PAGES } from "@/lib/cms/routes";
 import { googleRating } from "@/lib/cms/reviews";
 import { Stars } from "@/components/Reviews";
@@ -13,6 +13,7 @@ const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
 
 export function Footer() {
   const { siteSettings: s, suburbs, pages, landingPages } = useCms();
+  const t = useT();
   const rating = googleRating(s);
   const legal = LEGAL_PAGES.filter((l) => pages.some((p) => p.slug === l.slug));
   const phone = s.phone || "0469 131 347";
@@ -63,14 +64,14 @@ export function Footer() {
               <h4 className="text-[13px] font-semibold font-sans tracking-[0.04em] text-white/40 mb-6"><T k="footer.navigation" /></h4>
               <ul className="space-y-3">
                 {[
-                  { label: "Home", href: "/" },
-                  { label: "Current Listings", href: "/listings" },
-                  { label: "Sold Properties", href: "/sold" },
-                  ...(suburbs.length ? [{ label: "Suburb Guides", href: "/suburbs" }] : []),
+                  { label: t("menu.home"), href: "/" },
+                  { label: t("menu.currentListings"), href: "/listings" },
+                  { label: t("menu.soldProperties"), href: "/sold" },
+                  ...(suburbs.length ? [{ label: t("menu.suburbGuides"), href: "/suburbs" }] : []),
                   ...landingPages.filter((l) => l.showInFooter).map((l) => ({ label: l.title, href: `/${l.slug}` })),
-                  { label: "About Us", href: "/about" },
-                  { label: "Contact Us", href: "/contact" },
-                  { label: "Appraisal", href: "/contact" },
+                  { label: t("menu.about"), href: "/about" },
+                  { label: t("menu.contactUs"), href: "/contact" },
+                  { label: t("menu.appraisal"), href: "/contact" },
                 ].map((link) => (
                   <li key={link.href + link.label}>
                     <Link

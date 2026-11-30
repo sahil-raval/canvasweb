@@ -577,7 +577,7 @@ export default function About() {
         >
           {[0, 1].map(k => (
             <div key={k} className="flex items-center shrink-0">
-              {(content?.marqueeItems?.length ? content.marqueeItems : ["CANVAS REAL ESTATE", "GEELONG VICTORIA", "INDEPENDENT AGENCY", "LOCALLY TRUSTED", "BOUTIQUE SERVICE", "HONEST ADVICE", "GENUINE CARE"]).map((item, i) => (
+              {(content?.marqueeItems?.length ? content.marqueeItems : ["Canvas Real Estate", "Geelong, Victoria", "Independent agency", "Locally trusted", "Boutique service", "Honest advice", "Genuine care"]).map((item, i) => (
                 <span key={i} className="flex items-center shrink-0">
                   <span className="text-white/55 text-[13px] font-semibold tracking-[0.04em] font-sans px-8 whitespace-nowrap">
                     {item}
@@ -610,7 +610,7 @@ export default function About() {
                 <HeadingReveal>
                   <h2 className="font-serif font-normal text-gray-900 leading-[1.0]"
                     style={{ fontSize: "clamp(2rem, 8vw, 3.2rem)" }}>
-                    {(content?.valuesHeading || "OUR CORE VALUES").split(" ").map((word, i) => <span key={i}>{word}{i === 0 ? <br /> : " "}</span>)}
+                    {(content?.valuesHeading || "Our core values").split(" ").map((word, i) => <span key={i}>{word}{i === 0 ? <br /> : " "}</span>)}
                   </h2>
                 </HeadingReveal>
                 <HR className="mt-6 w-14" />
@@ -627,7 +627,7 @@ export default function About() {
                   <HeadingReveal>
                     <h2 className="font-serif font-normal text-gray-900 leading-[1.0]"
                       style={{ fontSize: "clamp(2rem, 4vw, 3.2rem)" }}>
-                      {(content?.valuesHeading || "OUR CORE VALUES").split(" ").map((word, i) => <span key={i}>{word}{i === 0 ? <br /> : " "}</span>)}
+                      {(content?.valuesHeading || "Our core values").split(" ").map((word, i) => <span key={i}>{word}{i === 0 ? <br /> : " "}</span>)}
                     </h2>
                   </HeadingReveal>
                   <HR className="mt-8 w-14" />
@@ -721,7 +721,7 @@ export default function About() {
               <HeadingReveal>
                 <h2 className="font-serif font-normal text-gray-900"
                   style={{ fontSize: "clamp(2rem, 4vw, 3rem)" }}>
-                  {content?.galleryHeading || "WHERE WE WORK"}
+                  {content?.galleryHeading || "Where we work"}
                 </h2>
               </HeadingReveal>
             </div>

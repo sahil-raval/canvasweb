@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { MapPin, Bed, Bath, Car, ArrowRight, Calendar, CheckCircle2 } from "lucide-react";
 import type { Rental } from "@/lib/cms/types";
-import { useCms, T } from "@/lib/cms/context";
+import { useCms, useT, T } from "@/lib/cms/context";
 
 /* ─── Fade-up ────────────────────────────────────────────── */
 function FadeUp({ children, delay = 0, className = "" }: {
@@ -24,7 +24,9 @@ function FadeUp({ children, delay = 0, className = "" }: {
 }
 
 /* ─── Rental card ────────────────────────────────────────── */
-function RentalCard({ rental, index, ctaLabel = "View Property" }: { rental: Rental; index: number; ctaLabel?: string }) {
+function RentalCard({ rental, index, ctaLabel }: { rental: Rental; index: number; ctaLabel?: string }) {
+  const t = useT();
+  const cta = ctaLabel || t("listing.viewProperty");
   const availableNow = rental.available.toLowerCase() === "now";
 
   return (
@@ -92,8 +94,8 @@ function RentalCard({ rental, index, ctaLabel = "View Property" }: { rental: Ren
         {/* Stats */}
         <div className="flex items-center gap-5 pb-5 mb-5 border-b border-[#371628]/7">
           {[
-            { icon: Bed,  value: rental.beds,  label: "Bed"  },
-            { icon: Bath, value: rental.baths, label: "Bath" },
+            { icon: Bed,  value: rental.beds,  label: t("listing.bedShort") },
+            { icon: Bath, value: rental.baths, label: t("listing.bathShort") },
             { icon: Car,  value: rental.cars,  label: "Car"  },
           ].map(({ icon: Icon, value, label }) => (
             <div key={label} className="flex items-center gap-2">
@@ -120,7 +122,7 @@ function RentalCard({ rental, index, ctaLabel = "View Property" }: { rental: Ren
         <div className="mt-auto">
           <Link href={`/rent/${rental.slug}`}>
             <button className="w-full h-11 flex items-center justify-center gap-2.5 bg-[#371628] text-white font-sans font-semibold text-[13px] tracking-wide hover:bg-[#2d1020] transition-colors duration-300 group/btn">
-               {ctaLabel}
+               {cta}
               <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform duration-200" />
             </button>
           </Link>

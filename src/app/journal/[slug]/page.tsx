@@ -15,7 +15,7 @@ function relatedArticles(all: CmsArticle[], a: CmsArticle) {
     .map((x) => ({...x, body: []}))
 }
 
-import {articleMetadata, articleSchema, breadcrumbSchema, webPageSchema} from '@/lib/seo'
+import {articleFaqs, articleMetadata, articleSchema, breadcrumbSchema, faqSchema, webPageSchema} from '@/lib/seo'
 
 type Props = {params: Promise<{slug: string}>}
 
@@ -41,7 +41,7 @@ export default async function Page({params}: Props) {
         <JournalPost />
       </CmsProvider>
       <AnswerBox seo={article.seo} />
-      <JsonLd data={[webPageSchema(content, {path: `/journal/${article.slug}`, name: article.title, seo: article.seo}), articleSchema(content, article), breadcrumbSchema(content, [['Journal', '/journal'], [article.title, `/journal/${article.slug}`]])].filter((x): x is Record<string, unknown> => !!x)} />
+      <JsonLd data={[webPageSchema(content, {path: `/journal/${article.slug}`, name: article.title, seo: article.seo}), articleSchema(content, article), faqSchema(articleFaqs(article)), breadcrumbSchema(content, [['Journal', '/journal'], [article.title, `/journal/${article.slug}`]])].filter((x): x is Record<string, unknown> => !!x)} />
     </>
   )
 }

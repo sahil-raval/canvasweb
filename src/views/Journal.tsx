@@ -510,7 +510,7 @@ export default function Journal() {
         </FadeUp>
 
         {/* ── Marquee ── */}
-         <MarqueeTape items={content?.tickerItems?.length ? content.tickerItems : undefined} />
+         <MarqueeTape items={content?.tickerItems?.length ? content.tickerItems : categories.filter((c) => c !== "All").flatMap((c) => [c, "·"]).concat(["Geelong", "·"])} />
 
         {/* ── Category filter ── */}
         <FadeUp className="mb-16">

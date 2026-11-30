@@ -48,6 +48,12 @@ const OLD_DESCRIPTION = [
   'Committed to delivering exceptional property outcomes',
 ]
 
+// Real Google reviews (exact wording from the Google Business Profile). Created once; editors can change them in Studio.
+const GOOGLE_REVIEWS = [
+  {_id: 'review-google-monson-c', authorName: 'Monson C.', suburb: 'Charlemont', service: 'Renting', rating: 5, text: 'We really appreciate all the support and help from Pooja and the team at Canvas Real Estate throughout our rental process. The communication was always friendly, professional, and very quick, which made everything smooth and stress-free for our family. Pooja was very helpful, approachable, and supportive at every step, and the whole process was handled efficiently and fast. Thank you again for making our move much easier'},
+  {_id: 'review-google-shishtika-k', authorName: 'Shishtika K.', suburb: 'Lara', service: 'Property management', rating: 5, text: 'i had the privilege to work with canvas reality. they had put up my rental property up very quickly in Geelong. Pooja was a very great help.'},
+]
+
 const FAKE_RATING = /5(\.0)?\s*(★|stars?)?\s*google\s*rating/i
 
 /** Returns a cleaned copy of a value and records what changed. */
@@ -117,6 +123,13 @@ export async function GET(req: Request) {
     const label = `${doc._type} ${String(doc.title || doc.name || doc.address || slug || doc._id)}${doc._id.startsWith('drafts.') ? ' (draft)' : ''}`
     report.push(`<h3>${esc(label)}</h3><ul>${changes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`)
     mutations.push({patch: {id: doc._id, ifRevisionID: doc._rev, set}})
+  }
+
+  const haveReviews = new Set((await query<string[]>(c, `*[_id in $ids]._id`, {ids: GOOGLE_REVIEWS.map((r) => r._id)})) || [])
+  const missing = GOOGLE_REVIEWS.filter((r) => !haveReviews.has(r._id))
+  if (missing.length) {
+    report.push(`<h3>Google reviews</h3><ul>${missing.map((r) => `<li>add review by ${esc(r.authorName)} (${r.rating} stars)</li>`).join('')}</ul>`)
+    for (const r of missing) mutations.push({createIfNotExists: {...r, _type: 'review', source: 'Google', featured: true}})
   }
 
   if (apply && mutations.length) {

@@ -360,6 +360,26 @@ export function faqSchema(faqs?: Faq[] | null): Json | null {
   }
 }
 
+/**
+ * Questions answered inside an article (a heading ending in "?" followed by its answer)
+ * become FAQ data, so search and AI answer engines can quote the exact answer.
+ */
+export function articleFaqs(a: Pick<CmsArticle, 'body'>): Faq[] {
+  const body = a.body || []
+  const out: Faq[] = []
+  body.forEach((b, i) => {
+    if (b.type !== 'heading' || !b.text?.trim().endsWith('?')) return
+    const answer: string[] = []
+    for (let j = i + 1; j < body.length && answer.join(' ').length < 600; j++) {
+      const next = body[j]
+      if (next.type !== 'paragraph') break
+      answer.push(next.text || '')
+    }
+    if (answer.length && answer[0].length > 30) out.push({question: b.text.trim(), answer: answer.join(' ').trim()})
+  })
+  return out.slice(0, 10)
+}
+
 export function suburbMetadata(c: CmsContent, sub: CmsSuburb): Metadata {
   return buildMetadata(c, {
     path: `/suburbs/${sub.slug}`,
