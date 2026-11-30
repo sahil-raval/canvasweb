@@ -225,7 +225,7 @@ export function businessSchema(c: CmsContent): Json {
       'Greater Geelong',
       ...new Set([...c.suburbs.map((x) => x.name), ...c.listings.map((l) => l.suburb)].filter(Boolean)),
     ].map((name) => ({'@type': 'Place', name})),
-    employee: c.agents.map((a) => ({'@type': 'Person', name: a.name, jobTitle: a.role, telephone: a.phone, email: a.email})),
+    employee: c.agents.map((a) => ({'@type': 'Person', name: a.name, jobTitle: a.role, telephone: a.phone})),
     sameAs: [...(s.socialLinks?.map((l) => l.url) ?? []), s.googleBusinessProfileUrl].filter(Boolean),
   }
 }

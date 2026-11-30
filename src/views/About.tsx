@@ -225,7 +225,7 @@ function AgentPanel({
               <Phone className="w-4 h-4" strokeWidth={1.5} />
               {phone || "0469 131 347"}
             </a>
-            <a href={`mailto:${email || (name === "Pooja Patel" ? "ppatel" : "cbhatt") + "@canvasrealestate.com.au"}`}
+            <a href={`mailto:enquiry@canvasrealestate.com.au?subject=${encodeURIComponent(`For ${name}`)}`}
               className={`flex items-center gap-2.5 text-sm font-medium font-sans transition-colors ${linkColor}`}>
               <Mail className="w-4 h-4" strokeWidth={1.5} />
               {`Email ${name.split(" ")[0]}`}

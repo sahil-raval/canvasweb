@@ -513,12 +513,12 @@ export default function ListingDetail() {
                               </div>
                               {agent.phone}
                             </a>
-                            <a href={`mailto:${agent.email}`}
+                            <a href={`mailto:enquiry@canvasrealestate.com.au?subject=${encodeURIComponent(`${listing.address} - for ${agent.name}`)}`}
                               className="flex items-center gap-3 font-sans text-sm text-[#2a1f25]/65 hover:text-[#371628] transition-colors group">
                               <div className="w-8 h-8 bg-[#371628]/5 flex items-center justify-center group-hover:bg-[#371628]/10 transition-colors">
                                 <Mail className="w-3.5 h-3.5 text-[#371628]" strokeWidth={1.5} />
                               </div>
-                              {agent.email}
+                              enquiry@canvasrealestate.com.au
                             </a>
                           </div>
                         </div>

@@ -1,13 +1,16 @@
 /**
  * POST /api/enquiry — website enquiry forms (contact page, listing and rental pages).
  * Sends a notification to the office and an auto-reply to the sender via Resend.
- * Env: RESEND_API_KEY, ENQUIRY_FROM (verified sender), ENQUIRY_TO (defaults to the site email).
+ * Every form on the site (contact, listing, rental, landing pages) posts here, and all of them go to
+ * enquiry@canvasrealestate.com.au. Env: RESEND_API_KEY (required); ENQUIRY_FROM and ENQUIRY_TO only to override the defaults.
  */
 import {readFile} from 'node:fs/promises'
 import path from 'node:path'
 import {z} from 'zod'
 import {getContent} from '@/lib/cms/fetch'
 import {rateLimited} from '@/lib/security'
+
+const ENQUIRY_INBOX = 'enquiry@canvasrealestate.com.au'
 
 export const dynamic = 'force-dynamic'
 
@@ -61,13 +64,14 @@ export async function POST(req: Request) {
   if (d.website) return Response.json({ok: true})
 
   const apiKey = process.env.RESEND_API_KEY
-  const from = process.env.ENQUIRY_FROM
-  if (!apiKey || !from) {
-    console.error('[enquiry] RESEND_API_KEY / ENQUIRY_FROM not set')
+  const from = process.env.ENQUIRY_FROM || 'Canvas Real Estate <website@canvasrealestate.com.au>'
+  if (!apiKey) {
+    console.error('[enquiry] RESEND_API_KEY not set')
     return Response.json({error: 'Online enquiries are not available right now. Please call us.'}, {status: 503})
   }
   const {siteSettings} = await getContent()
-  const to = process.env.ENQUIRY_TO || siteSettings.email || 'enquiry@canvasrealestate.com.au'
+  // Fixed inbox for all website enquiries (not the email shown in Sanity, which an editor could change).
+  const to = process.env.ENQUIRY_TO || ENQUIRY_INBOX
   const vars = {
     from_name: d.name,
     to_name: d.name.split(' ')[0],
@@ -91,6 +95,7 @@ export async function POST(req: Request) {
     await send(apiKey, {
       from,
       to: [d.email],
+      reply_to: to,
       subject: 'Thanks for contacting Canvas Real Estate',
       html: await render('auto-reply.html', vars),
     }).catch((e) => console.error('[enquiry] auto-reply', e))
