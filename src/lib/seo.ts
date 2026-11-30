@@ -102,11 +102,35 @@ interface MetaInput {
 }
 
 /** Build Next.js metadata. Values typed into Sanity SEO fields always win. */
+/** Search results show about 160 characters: cut long text at a word, without a half sentence if possible. */
+export function fitDescription(text = '', max = 158): string {
+  const t = text.replace(/\s+/g, ' ').trim()
+  if (t.length <= max) return t
+  const cut = t.slice(0, max)
+  const sentence = cut.lastIndexOf('. ')
+  if (sentence > 90) return cut.slice(0, sentence + 1)
+  return cut.replace(/[\s,;:–-]+\S*$/, '') + '…'
+}
+
+/** Google shows about 60 characters of a title: shorten long headlines at a natural break. */
+export function fitTitle(text = '', max = 62): string {
+  const t = text.replace(/^[“"']+|[”"']+$/g, '').trim()
+  if (t.length <= max) return t
+  const brand = t.lastIndexOf(' | ')
+  if (brand > 0 && brand <= max) return t.slice(0, brand)
+  // A full question or headline before a colon reads well on its own.
+  const m = t.slice(0, max).match(/^(.{25,}[?!.:])\s/)
+  if (m && m[1].length >= 40) return m[1].replace(/:$/, '')
+  // Slightly long titles are kept whole rather than cut mid-thought.
+  if (t.length <= 72) return t
+  return m ? m[1].replace(/:$/, '') : t.slice(0, max).replace(/\s+\S*$/, '')
+}
+
 export function buildMetadata(c: CmsContent, m: MetaInput): Metadata {
   const base = siteUrlOf(c)
   const s = m.seo ?? {}
-  const title = s.title || m.title
-  const description = s.description || m.description
+  const title = fitTitle(s.title || m.title)
+  const description = fitDescription(s.description || m.description)
   const canonical = s.canonicalUrl || `${base}${m.path === '/' ? '' : m.path}`
   const image = abs(base, s.ogImage || m.image || '/og-image.svg')
   const noIndex = s.noIndex ?? m.noIndex ?? false
