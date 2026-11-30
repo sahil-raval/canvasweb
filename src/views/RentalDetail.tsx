@@ -9,7 +9,8 @@ import {
   Maximize2, Home, MapPin, Check, ChevronLeft, ChevronRight, X,
   Calendar, Shield, PawPrint, Sofa,
 } from "lucide-react";
-import { useCms } from "@/lib/cms/context";
+import { leadContext, trackLead } from "@/lib/leads";
+import { useCms, T } from "@/lib/cms/context";
 import { Honeypot, honeypotValue } from "@/components/Honeypot";
 const poojaImg = "/images/agent-pooja-new.jpg";
 const chandraImg = "/images/agent-chandra-new.jpg";
@@ -17,7 +18,7 @@ const chandraImg = "/images/agent-chandra-new.jpg";
 /* ─── Helpers ────────────────────────────────────────────── */
 function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (
-    <p className={`text-[10px] uppercase tracking-[0.35em] font-semibold font-sans ${light ? "text-white/30" : "text-[#371628]/45"}`}>
+    <p className={`text-[13px] tracking-[0.04em] font-semibold font-sans ${light ? "text-white/30" : "text-[#371628]/45"}`}>
       {children}
     </p>
   );
@@ -95,12 +96,13 @@ function EnquiryForm({ address, agentName }: { address: string; agentName: strin
       const res = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, property: address, enquiryType: "Rent a Property", website: honeypotValue(e.currentTarget) }),
+        body: JSON.stringify({ ...form, property: address, enquiryType: "Rent a Property", website: honeypotValue(e.currentTarget), context: leadContext("Rental page") }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error((body as any).error ?? "Something went wrong");
       }
+      trackLead("Rental page", "Rent a Property");
       setSent(true);
     } catch (err: any) {
       setError(err?.message ?? "Could not send. Please call us directly.");
@@ -115,7 +117,7 @@ function EnquiryForm({ address, agentName }: { address: string; agentName: strin
         <div className="w-12 h-12 bg-[#371628]/8 flex items-center justify-center mx-auto mb-5">
           <Check className="w-5 h-5 text-[#371628]" />
         </div>
-        <h3 className="font-serif text-[#2a1f25] text-xl mb-2">Enquiry Sent</h3>
+        <h3 className="font-serif text-[#2a1f25] text-xl mb-2"><T k="forms.enquirySent" /></h3>
         <p className="text-[#371628]/40 text-sm leading-relaxed font-sans">
           Thank you. {agentName} will be in touch within 24 hours.
         </p>
@@ -129,12 +131,12 @@ function EnquiryForm({ address, agentName }: { address: string; agentName: strin
     <form onSubmit={handleSubmit} className="relative space-y-4">
       <Honeypot />
       {[
-        { field: "name",  label: "Full Name",      type: "text",  required: true },
-        { field: "email", label: "Email Address",  type: "email", required: true },
-        { field: "phone", label: "Phone Number",   type: "tel",   required: false },
+        { field: "name",  label: <T k="forms.fullName" />,      type: "text",  required: true },
+        { field: "email", label: <T k="forms.emailAddress" />,  type: "email", required: true },
+        { field: "phone", label: <T k="forms.phoneNumber" />,   type: "tel",   required: false },
       ].map(({ field, label, type, required }) => (
         <div key={field}>
-          <label className="block text-[9px] uppercase tracking-[0.4em] text-[#371628]/38 font-semibold font-sans mb-2">{label}</label>
+          <label className="block text-[12px] tracking-[0.04em] text-[#371628]/38 font-semibold font-sans mb-2">{label}</label>
           <input
             type={type} required={required}
             value={(form as any)[field]}
@@ -144,7 +146,7 @@ function EnquiryForm({ address, agentName }: { address: string; agentName: strin
         </div>
       ))}
       <div>
-        <label className="block text-[9px] uppercase tracking-[0.4em] text-[#371628]/38 font-semibold font-sans mb-2">Message</label>
+        <label className="block text-[12px] tracking-[0.04em] text-[#371628]/38 font-semibold font-sans mb-2"><T k="forms.message" /></label>
         <textarea
           rows={4} value={form.message}
           onChange={(e) => setForm({ ...form, message: e.target.value })}
@@ -154,11 +156,11 @@ function EnquiryForm({ address, agentName }: { address: string; agentName: strin
       {error && <p className="text-red-500 text-xs text-center">{error}</p>}
       <button
         type="submit" disabled={loading}
-        className="w-full bg-[#371628] text-white text-[11px] font-semibold uppercase tracking-[0.3em] py-4 hover:bg-[#2d1020] transition-colors flex items-center justify-center gap-3 disabled:opacity-60"
+        className="w-full bg-[#371628] text-white text-[13px] font-semibold tracking-[0.04em] py-4 hover:bg-[#2d1020] transition-colors flex items-center justify-center gap-3 disabled:opacity-60"
       >
-        {loading ? "Sending…" : <> Book an Inspection <ArrowRight className="w-3.5 h-3.5" /> </>}
+        {loading ? <T k="forms.sending" /> : <> <T k="rental.bookInspection" /> <ArrowRight className="w-3.5 h-3.5" /> </>}
       </button>
-      <p className="text-center text-[9.5px] text-[#371628]/25 tracking-wide font-sans">
+      <p className="text-center text-[11px] text-[#371628]/25 tracking-wide font-sans">
         100% confidential · No obligation
       </p>
     </form>
@@ -169,7 +171,7 @@ function EnquiryForm({ address, agentName }: { address: string; agentName: strin
    MAIN PAGE
 ═══════════════════════════════════════════════════════════ */
 export default function RentalDetail() {
-  const { rentals, agents } = useCms();
+  const { rentals, agents, siteSettings } = useCms();
   const { slug }  = useParams<{ slug: string }>();
   const rental    = rentals.find((item) => item.slug === (slug || ""));
   const heroRef   = useRef<HTMLElement>(null);
@@ -182,9 +184,9 @@ export default function RentalDetail() {
   if (!rental) {
     return (
       <div className="min-h-screen bg-[#FAF8F5] flex flex-col items-center justify-center gap-7">
-        <p className="font-serif text-3xl text-[#371628]/30">Property Not Found</p>
+        <p className="font-serif text-3xl text-[#371628]/30"><T k="listing.notFound" /></p>
         <Link href="/rent">
-          <button className="flex items-center gap-2 text-[9px] uppercase tracking-[0.5em] font-semibold font-sans text-[#371628]/40 hover:text-[#371628] transition-colors border-b border-[#371628]/20 hover:border-[#371628]/50 pb-0.5">
+          <button className="flex items-center gap-2 text-[12px] tracking-[0.04em] font-semibold font-sans text-[#371628]/40 hover:text-[#371628] transition-colors border-b border-[#371628]/20 hover:border-[#371628]/50 pb-0.5">
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Rentals
           </button>
         </Link>
@@ -215,9 +217,9 @@ export default function RentalDetail() {
 
         <div className="absolute top-0 left-0 right-0 z-20 pt-6 px-6 md:px-10 mt-16">
           <Link href="/rent">
-            <span className="inline-flex items-center gap-2.5 text-white/55 text-[9px] font-semibold font-sans uppercase tracking-[0.45em] hover:text-white transition-colors cursor-pointer">
+            <span className="inline-flex items-center gap-2.5 text-white/55 text-[12px] font-semibold font-sans tracking-[0.04em] hover:text-white transition-colors cursor-pointer">
               <ArrowLeft className="w-3.5 h-3.5" />
-              Rental Properties
+              <T k="rental.rentalProperties" />
             </span>
           </Link>
         </div>
@@ -243,12 +245,12 @@ export default function RentalDetail() {
                   {rental.suburb}, {rental.state}
                 </p>
                 <div className="flex items-center gap-2">
-                  <span className="text-[9px] font-semibold font-sans uppercase tracking-[0.35em] text-white/45 border border-white/18 px-3 py-1 w-fit">
-                    For Rent
+                  <span className="text-[12px] font-semibold font-sans tracking-[0.04em] text-white/45 border border-white/18 px-3 py-1 w-fit">
+                    <T k="rental.forRent" />
                   </span>
                   {availableNow && (
-                    <span className="text-[9px] font-semibold font-sans uppercase tracking-[0.35em] text-white px-3 py-1 w-fit" style={{ background: "rgba(22,101,52,0.7)", border: "1px solid rgba(255,255,255,0.18)" }}>
-                      Available Now
+                    <span className="text-[12px] font-semibold font-sans tracking-[0.04em] text-white px-3 py-1 w-fit" style={{ background: "rgba(22,101,52,0.7)", border: "1px solid rgba(255,255,255,0.18)" }}>
+                      <T k="rental.availableNow" />
                     </span>
                   )}
                 </div>
@@ -264,7 +266,7 @@ export default function RentalDetail() {
           <div className="flex flex-wrap items-stretch divide-x divide-[#371628]/8">
             {/* Rent per week */}
             <div className="py-8 pr-8 md:pr-12 shrink-0">
-              <Eyebrow>Weekly Rent</Eyebrow>
+              <Eyebrow><T k="rental.weeklyRent" /></Eyebrow>
               <p className="font-serif text-[#371628] mt-1" style={{ fontSize: "clamp(1.3rem, 2.5vw, 1.8rem)", fontVariantNumeric: "tabular-nums" }}>
                 {rental.rentPw}
               </p>
@@ -274,10 +276,10 @@ export default function RentalDetail() {
               { icon: Bed,       value: rental.beds,  label: rental.beds === 1 ? "Bedroom" : "Bedrooms" },
               { icon: Bath,      value: rental.baths, label: rental.baths === 1 ? "Bathroom" : "Bathrooms" },
               { icon: Car,       value: rental.cars,  label: rental.cars === 1 ? "Car Space" : "Car Spaces" },
-              { icon: Maximize2, value: rental.land,  label: "Land Size" },
-              { icon: Home,      value: rental.type,  label: "Property Type" },
-            ].map(({ icon: Icon, value, label }) => (
-              <div key={label} className="py-8 px-6 md:px-10 flex flex-col gap-1">
+              { icon: Maximize2, value: rental.land,  label: <T k="listing.landSize" /> },
+              { icon: Home,      value: rental.type,  label: <T k="listing.propertyType" /> },
+            ].map(({ icon: Icon, value, label }, idx) => (
+              <div key={idx} className="py-8 px-6 md:px-10 flex flex-col gap-1">
                 <Icon className="w-4 h-4 text-[#371628]/35 mb-1" strokeWidth={1.5} />
                 <p className="font-serif text-[#2a1f25] text-lg leading-none" style={{ fontVariantNumeric: "tabular-nums" }}>{value}</p>
                 <Eyebrow>{label}</Eyebrow>
@@ -296,7 +298,7 @@ export default function RentalDetail() {
             <div>
 
               {/* Description */}
-              <FadeUp><Eyebrow>About This Property</Eyebrow></FadeUp>
+              <FadeUp><Eyebrow><T k="listing.aboutProperty" /></Eyebrow></FadeUp>
               <div className="space-y-6 mt-7 mb-14">
                 {rental.description.map((para, i) => (
                   <FadeUp key={i} delay={i * 0.07}>
@@ -308,16 +310,16 @@ export default function RentalDetail() {
               <Divider />
 
               {/* Tenancy details */}
-              <FadeUp><Eyebrow>Tenancy Details</Eyebrow></FadeUp>
+              <FadeUp><Eyebrow><T k="rental.tenancyDetails" /></Eyebrow></FadeUp>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-0 mt-7 mb-14 border border-[#371628]/8">
                 {[
-                  { icon: Calendar, label: "Available",   value: rental.available },
-                  { icon: Shield,   label: "Bond",        value: rental.bond },
-                  { icon: Home,     label: "Lease Term",  value: rental.leaseLength },
-                  { icon: PawPrint, label: "Pets",        value: rental.petsConsidered ? "Considered" : "Not Allowed" },
+                  { icon: Calendar, label: <T k="rental.available" />,   value: rental.available },
+                  { icon: Shield,   label: <T k="rental.bond" />,        value: rental.bond },
+                  { icon: Home,     label: <T k="rental.leaseTerm" />,  value: rental.leaseLength },
+                  { icon: PawPrint, label: <T k="rental.pets" />,        value: rental.petsConsidered ? "Considered" : "Not Allowed" },
                 ].map(({ icon: Icon, label, value }, i) => (
                   <div
-                    key={label}
+                    key={i}
                     className={`px-6 py-6 flex flex-col gap-3 ${i < 3 ? "border-r border-[#371628]/8" : ""} ${i >= 2 ? "border-t sm:border-t-0 border-[#371628]/8" : ""}`}
                   >
                     <Icon className="w-4 h-4 text-[#371628]/35" strokeWidth={1.5} />
@@ -332,7 +334,7 @@ export default function RentalDetail() {
               <Divider />
 
               {/* Features */}
-              <FadeUp><Eyebrow>Property Features</Eyebrow></FadeUp>
+              <FadeUp><Eyebrow><T k="listing.features" /></Eyebrow></FadeUp>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3.5 mt-7 mb-14">
                 {rental.features.map((feat, i) => (
                   <FadeUp key={i} delay={i * 0.04}>
@@ -349,7 +351,7 @@ export default function RentalDetail() {
               <Divider />
 
               {/* Photo Gallery */}
-              <FadeUp><Eyebrow>Photo Gallery</Eyebrow></FadeUp>
+              <FadeUp><Eyebrow><T k="listing.gallery" /></Eyebrow></FadeUp>
               <div className="grid grid-cols-12 gap-3 mt-7">
                 <FadeUp className="col-span-12 md:col-span-8">
                   <button onClick={() => openLightbox(0)} className="w-full overflow-hidden group relative block" style={{ aspectRatio: "16/10" }}>
@@ -383,7 +385,7 @@ export default function RentalDetail() {
               </div>
               <FadeUp className="mt-5">
                 <button onClick={() => openLightbox(0)}
-                  className="text-[9px] font-semibold uppercase tracking-[0.35em] font-sans text-[#371628] border border-[#371628]/22 px-6 py-3 hover:bg-[#371628] hover:text-white transition-all duration-300">
+                  className="text-[12px] font-semibold tracking-[0.04em] font-sans text-[#371628] border border-[#371628]/22 px-6 py-3 hover:bg-[#371628] hover:text-white transition-all duration-300">
                   View All Photos ({allImages.length})
                 </button>
               </FadeUp>
@@ -396,20 +398,20 @@ export default function RentalDetail() {
                 {/* Rent summary card */}
                 <FadeUp>
                   <div className="border border-[#371628]/10 p-7 bg-white">
-                    <Eyebrow>Rental Summary</Eyebrow>
+                    <Eyebrow><T k="rental.rentalSummary" /></Eyebrow>
                     <p className="font-serif text-[#371628] mt-2 mb-5" style={{ fontSize: "clamp(1.4rem, 2vw, 1.8rem)", fontVariantNumeric: "tabular-nums" }}>
                       {rental.rentPw}
                     </p>
                     <div className="space-y-3 border-t border-[#371628]/8 pt-5">
                       {[
-                        { label: "Bond",        value: rental.bond },
-                        { label: "Available",   value: rental.available },
-                        { label: "Lease",       value: rental.leaseLength },
-                        { label: "Furnished",   value: rental.furnished ? "Yes" : "Unfurnished" },
-                        { label: "Pets",        value: rental.petsConsidered ? "Considered" : "Not Allowed" },
-                      ].map(({ label, value }) => (
-                        <div key={label} className="flex items-center justify-between py-1.5 border-b border-[#371628]/6 last:border-0">
-                          <span className="text-[9.5px] uppercase tracking-[0.4em] font-semibold font-sans text-[#371628]/38">{label}</span>
+                        { label: <T k="rental.bond" />,        value: rental.bond },
+                        { label: <T k="rental.available" />,   value: rental.available },
+                        { label: <T k="rental.lease" />,       value: rental.leaseLength },
+                        { label: <T k="rental.furnished" />,   value: rental.furnished ? "Yes" : "Unfurnished" },
+                        { label: <T k="rental.pets" />,        value: rental.petsConsidered ? "Considered" : "Not Allowed" },
+                      ].map(({ label, value }, idx) => (
+                        <div key={idx} className="flex items-center justify-between py-1.5 border-b border-[#371628]/6 last:border-0">
+                          <span className="text-[12px] tracking-[0.04em] font-semibold font-sans text-[#371628]/38">{label}</span>
                           <span className="font-sans text-[#2a1f25]/75 text-sm font-medium">{value}</span>
                         </div>
                       ))}
@@ -420,7 +422,7 @@ export default function RentalDetail() {
                 {/* Agent card */}
                 <FadeUp delay={0.06}>
                   <div className="border border-[#371628]/10 p-7 bg-white">
-                    <Eyebrow>Your Property Manager</Eyebrow>
+                    <Eyebrow><T k="rental.propertyManager" /></Eyebrow>
                     <div className="flex items-center gap-4 mt-5 mb-6">
                       <div className="w-14 h-14 overflow-hidden shrink-0 border border-[#371628]/10">
                         <img loading="lazy" decoding="async" src={agentImg} alt={agentName} className="w-full h-full object-cover object-top" />
@@ -428,7 +430,7 @@ export default function RentalDetail() {
                       <div>
                         <p className="font-serif text-[#2a1f25] text-lg leading-tight">{agentName}</p>
                         <p className="text-[10px] text-[#371628]/38 tracking-wide font-sans mt-0.5">{agentTitle}</p>
-                        <p className="text-[10px] text-[#371628]/30 font-sans">Canvas Real Estate</p>
+                        <p className="text-[12px] text-[#371628]/40 font-sans">{siteSettings.businessName}</p>
                       </div>
                     </div>
                     <div className="space-y-3 border-t border-[#371628]/8 pt-5">
@@ -451,7 +453,7 @@ export default function RentalDetail() {
                 {/* Enquiry form */}
                 <FadeUp delay={0.1}>
                   <div className="border border-[#371628]/10 p-7 bg-white">
-                    <Eyebrow>Book an Inspection</Eyebrow>
+                    <Eyebrow><T k="rental.bookInspection" /></Eyebrow>
                     <p className="font-serif text-[#2a1f25] mt-3 mb-6 leading-snug" style={{ fontSize: "1.1rem" }}>
                       {rental.address}, {rental.suburb}
                     </p>
@@ -467,7 +469,7 @@ export default function RentalDetail() {
                     </div>
                     <div>
                       <p className="font-sans font-medium text-[#2a1f25]/80 text-sm">{rental.suburb}, {rental.state}</p>
-                      <p className="text-[10px] text-[#371628]/35 font-sans">Geelong Region, Victoria</p>
+                      <p className="text-[10px] text-[#371628]/35 font-sans"><T k="general.region" /></p>
                     </div>
                   </div>
                 </FadeUp>
@@ -482,19 +484,19 @@ export default function RentalDetail() {
         <div className="max-w-7xl mx-auto px-6 md:px-10">
           <FadeUp className="flex items-end justify-between mb-10">
             <div>
-              <Eyebrow>Continue Browsing</Eyebrow>
+              <Eyebrow><T k="listing.continueBrowsing" /></Eyebrow>
               <h2 className="font-serif text-[#2a1f25] mt-2" style={{ fontSize: "clamp(1.5rem, 3vw, 2.2rem)", fontWeight: 400 }}>
-                More Rentals
+                <T k="rental.moreRentals" />
               </h2>
             </div>
             <Link href="/rent">
-              <button className="hidden md:flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.35em] font-sans text-[#371628]/38 hover:text-[#371628] transition-colors">
+              <button className="hidden md:flex items-center gap-2 text-[12px] font-semibold tracking-[0.04em] font-sans text-[#371628]/38 hover:text-[#371628] transition-colors">
                 All Rentals <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </Link>
           </FadeUp>
           <Link href="/rent">
-            <button className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.3em] font-sans text-[#371628] hover:opacity-60 transition-opacity md:hidden mb-8">
+            <button className="flex items-center gap-2 text-[12px] font-bold tracking-[0.04em] font-sans text-[#371628] hover:opacity-60 transition-opacity md:hidden mb-8">
               View All Rentals <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </Link>

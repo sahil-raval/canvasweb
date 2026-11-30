@@ -17,12 +17,15 @@ export default defineConfig({
   plugins: [structureTool({structure}), visionTool({defaultApiVersion: '2026-01-01'})],
   schema: {
     types: schemaTypes,
-    templates: (templates) => templates.filter(({schemaType}) => !singletonTypes.has(schemaType)),
+    templates: (templates) => templates.filter(({schemaType}) => !singletonTypes.has(schemaType) && schemaType !== 'lead'),
   },
   document: {
     actions: (actions, context) =>
       singletonTypes.has(context.schemaType)
         ? actions.filter(({action}) => action !== 'duplicate' && action !== 'delete')
-        : actions,
+        : context.schemaType === 'lead'
+          ? actions.filter(({action}) => action !== 'duplicate')
+          : actions,
+    newDocumentOptions: (prev) => prev.filter((item) => item.templateId !== 'lead'),
   },
 })

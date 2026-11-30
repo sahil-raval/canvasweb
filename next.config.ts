@@ -12,13 +12,14 @@ const securityHeaders = [
 const contentSecurityPolicy = [
   "default-src 'self'",
   // Next.js needs inline scripts for page data; no external scripts are allowed.
-  "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''),
+  // Google Tag Manager / GA4 / Google Ads are allowed so tracking set up in GTM works.
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://googleads.g.doubleclick.net https://www.googleadservices.com" + (process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''),
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://cdn.sanity.io",
+  "img-src 'self' data: blob: https://cdn.sanity.io https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com https://*.google.com.au",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com https://*.google.com.au",
   "media-src 'self' https://cdn.sanity.io",
-  "frame-src 'self'",
+  "frame-src 'self' https://www.googletagmanager.com https://td.doubleclick.net",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -68,6 +69,8 @@ const nextConfig: NextConfig = {
       {source: '/:path*', headers: securityHeaders},
       // The website only loads its own code and Sanity images. Studio is excluded: it talks to the Sanity API.
       {source: '/((?!studio).*)', headers: [{key: 'Content-Security-Policy', value: contentSecurityPolicy}]},
+      // The temporary *.vercel.app address must not compete with canvasrealestate.com.au in Google.
+      {source: '/:path*', has: [{type: 'host', value: '.*\\.vercel\\.app'}], headers: [{key: 'X-Robots-Tag', value: 'noindex, nofollow'}]},
     ]
   },
 }

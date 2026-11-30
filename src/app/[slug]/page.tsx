@@ -65,7 +65,7 @@ export default async function Page({params}: Props) {
     <div className="min-h-screen bg-[#FAF8F5]">
       <section className="pb-16 pt-36" style={{background: 'linear-gradient(145deg, #371628 0%, #1a0d14 100%)'}}>
         <div className="container mx-auto px-6 md:px-12">
-          {page.eyebrow && <p className="mb-4 font-sans text-[10px] font-semibold uppercase tracking-[0.3em] text-white/50">{page.eyebrow}</p>}
+          {page.eyebrow && <p className="mb-4 font-sans text-[13px] font-semibold tracking-[0.04em] text-white/50">{page.eyebrow}</p>}
           <h1 className="mb-4 font-serif text-5xl font-normal text-white md:text-6xl">{page.heading || page.title}</h1>
           {page.intro && <p className="max-w-2xl font-sans text-lg text-white/65">{page.intro}</p>}
         </div>

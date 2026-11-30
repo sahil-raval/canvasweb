@@ -9,6 +9,7 @@ import path from 'node:path'
 import {z} from 'zod'
 import {getContent} from '@/lib/cms/fetch'
 import {rateLimited} from '@/lib/security'
+import {saveLead} from '@/lib/leads-server'
 
 const ENQUIRY_INBOX = 'enquiry@canvasrealestate.com.au'
 
@@ -23,6 +24,26 @@ const schema = z.object({
   property: z.string().trim().max(300).optional().default(''),
   // Spam trap: a hidden field people never see. Bots that fill it are ignored.
   website: z.string().optional(),
+  // Lead tracking: where the visitor came from and which form they used (see src/lib/leads.ts).
+  context: z
+    .object({
+      formType: z.string().max(60).optional(),
+      page: z.string().max(300).optional(),
+      source: z.string().max(150).optional(),
+      referrer: z.string().max(300).optional(),
+      landingPage: z.string().max(300).optional(),
+      firstSeen: z.string().max(40).optional(),
+      utm_source: z.string().max(150).optional(),
+      utm_medium: z.string().max(150).optional(),
+      utm_campaign: z.string().max(150).optional(),
+      utm_term: z.string().max(150).optional(),
+      utm_content: z.string().max(150).optional(),
+      gclid: z.string().max(150).optional(),
+      fbclid: z.string().max(150).optional(),
+      msclkid: z.string().max(150).optional(),
+    })
+    .optional()
+    .default({}),
 })
 
 const MAX_BODY_BYTES = 16_000
@@ -81,6 +102,10 @@ export async function POST(req: Request) {
     property: d.property || '-',
     message: d.message || '-',
     timestamp: new Date().toLocaleString('en-AU', {timeZone: 'Australia/Melbourne'}),
+    lead_source: d.context.source || 'Direct',
+    form_type: d.context.formType || 'Website form',
+    page: d.context.page || '-',
+    campaign: d.context.utm_campaign || '-',
   }
 
   try {
@@ -101,7 +126,11 @@ export async function POST(req: Request) {
     }).catch((e) => console.error('[enquiry] auto-reply', e))
   } catch (e) {
     console.error('[enquiry]', e)
+    // Keep the lead even if email failed, so it is never lost.
+    await saveLead(d, 'Email failed').catch((err) => console.error('[enquiry] save lead', err))
     return Response.json({error: 'We could not send your message. Please call us.'}, {status: 502})
   }
+  // Record the lead in Sanity (Leads). A failure here must not affect the visitor.
+  await saveLead(d).catch((err) => console.error('[enquiry] save lead', err))
   return Response.json({ok: true})
 }

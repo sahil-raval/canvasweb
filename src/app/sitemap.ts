@@ -43,12 +43,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .map((p) => ({url: `${base}/${p.slug}`, lastModified: p._updatedAt, changeFrequency: 'yearly' as const, priority: 0.3})),
     ...c.suburbs
       .filter((s) => !s.seo?.noIndex)
-      .map((s) => ({url: `${base}/suburbs/${s.slug}`, lastModified: s._updatedAt, changeFrequency: 'weekly' as const, priority: s.seo?.sitemapPriority ?? 0.8})),
+      .map((s) => ({url: `${base}/suburbs/${s.slug}`, lastModified: s._updatedAt, changeFrequency: 'weekly' as const, priority: s.seo?.sitemapPriority ?? 0.8, images: [s.heroImage].filter((x): x is string => !!x)})),
     ...c.rentals
       .filter((r) => !r.seo?.noIndex)
-      .map((r) => ({url: `${base}/rent/${r.slug}`, lastModified: r._updatedAt, changeFrequency: 'daily' as const, priority: 0.8})),
+      .map((r) => ({url: `${base}/rent/${r.slug}`, lastModified: r._updatedAt, changeFrequency: 'daily' as const, priority: 0.8, images: [r.heroImage].filter(Boolean)})),
     ...c.articles
       .filter((a) => !a.seo?.noIndex)
-      .map((a) => ({url: `${base}/journal/${a.slug}`, lastModified: a._updatedAt || a.date, changeFrequency: 'monthly' as const, priority: 0.6})),
+      .map((a) => ({url: `${base}/journal/${a.slug}`, lastModified: a._updatedAt || a.date, changeFrequency: 'monthly' as const, priority: 0.6, images: [a.image].filter(Boolean)})),
   ]
 }

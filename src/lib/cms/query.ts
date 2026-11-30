@@ -19,6 +19,7 @@ const SECTIONS = `sections[]{
 /** One query for all public website content (published documents only). */
 export const CONTENT_QUERY = `{
   "siteSettings": *[_type == "siteSettings"][0]{
+    labels, gtmId,
     businessName,
     siteUrl,
     tagline,

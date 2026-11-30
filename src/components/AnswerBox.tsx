@@ -1,3 +1,4 @@
+import { T } from "@/lib/cms/context";
 import type {SeoFields} from '@/lib/cms/types'
 
 /**
@@ -16,7 +17,7 @@ export function AnswerBox({seo, className = ''}: {seo?: SeoFields | null; classN
     <section aria-label="Summary" className={`bg-[#FAF8F5] py-12 ${className}`}>
       <div className="container mx-auto max-w-3xl px-6 md:px-12">
         <div className="rounded-2xl border border-[#371628]/12 bg-white p-7 md:p-9">
-          <p className="mb-3 font-sans text-[10px] font-semibold uppercase tracking-[0.3em] text-[#371628]/55">In short</p>
+          <p className="mb-3 font-sans text-[13px] font-semibold tracking-[0.04em] text-[#371628]/55"><T k="general.inShort" /></p>
           {s.answerSummary && (
             <p className="answer-summary font-serif text-xl leading-relaxed text-[#2a1f25] md:text-2xl">{s.answerSummary}</p>
           )}

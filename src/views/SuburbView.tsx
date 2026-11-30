@@ -1,3 +1,4 @@
+import { T } from "@/lib/cms/context";
 import Link from 'next/link'
 import {ListingCard} from '@/components/ListingCard'
 import {AnswerBox} from '@/components/AnswerBox'
@@ -28,7 +29,7 @@ export default function SuburbView({suburb, listings}: {suburb: CmsSuburb; listi
         }}
       >
         <div className="container relative z-10 mx-auto px-6 md:px-12">
-          <nav aria-label="Breadcrumb" className="mb-4 font-sans text-[10px] font-semibold uppercase tracking-[0.3em] text-white/50">
+          <nav aria-label="Breadcrumb" className="mb-4 font-sans text-[13px] font-semibold tracking-[0.04em] text-white/50">
             <Link href="/suburbs" className="hover:text-white">
               Suburbs
             </Link>{' '}
@@ -59,11 +60,11 @@ export default function SuburbView({suburb, listings}: {suburb: CmsSuburb; listi
           </div>
         ) : (
           <p className="font-sans text-[#2a1f25]/70">
-            Nothing listed in {suburb.name} right now.{' '}
+            <T k="suburb.nothingListed" /> {suburb.name}.{' '}
             <Link href="/contact" className="text-[#371628] underline">
-              Register your interest
+              <T k="suburb.registerInterest" />
             </Link>{' '}
-            and we will tell you first.
+            <T k="suburb.tellYouFirst" />
           </p>
         )}
       </section>
@@ -84,9 +85,9 @@ export default function SuburbView({suburb, listings}: {suburb: CmsSuburb; listi
       <section className="container mx-auto px-6 pb-20 md:px-12">
         <div className="rounded-3xl p-10 text-center text-white md:p-14" style={{background: 'linear-gradient(145deg, #371628 0%, #1a0d14 100%)'}}>
           <h2 className="mb-4 font-serif text-3xl md:text-4xl">Thinking of selling in {suburb.name}?</h2>
-          <p className="mx-auto mb-8 max-w-xl font-sans text-white/65">Get a free, no-obligation appraisal from a local agent.</p>
+          <p className="mx-auto mb-8 max-w-xl font-sans text-white/65"><T k="suburb.appraisalText" /></p>
           <Link href="/contact" className="inline-flex h-12 items-center rounded-2xl bg-white px-10 text-sm font-bold text-[#371628] hover:bg-white/90">
-            Book an appraisal
+            <T k="suburb.bookAppraisal" />
           </Link>
         </div>
       </section>

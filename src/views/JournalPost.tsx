@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { ArrowLeft, Clock, ArrowRight } from "lucide-react";
 import type { Article, BlockType } from "@/lib/cms/types";
-import { useCms } from "@/lib/cms/context";
+import { useCms, T } from "@/lib/cms/context";
 
 /* ─── Reading progress bar ──────────────────────────────── */
 function ProgressBar() {
@@ -23,7 +23,7 @@ function ProgressBar() {
 /* ─── Eyebrow ────────────────────────────────────────────── */
 function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (
-    <span className={`text-[8.5px] uppercase tracking-[0.6em] font-semibold font-sans block ${light ? "text-white/30" : "text-[#371628]/32"}`}>
+    <span className={`text-[12px] tracking-[0.04em] font-semibold font-sans block ${light ? "text-white/30" : "text-[#371628]/32"}`}>
       {children}
     </span>
   );
@@ -69,7 +69,7 @@ function SectionHeading({ text, num }: { text: string; num: number }) {
 
       {/* Eyebrow row */}
       <div className="flex items-center gap-5 mb-5">
-        <span className="text-[8px] uppercase tracking-[0.6em] font-semibold font-sans text-[#371628]/30">
+        <span className="text-[12px] tracking-[0.04em] font-semibold font-sans text-[#371628]/30">
           {String(num).padStart(2, "0")}
         </span>
         <div className="flex-1 h-px bg-[#371628]/10" />
@@ -181,7 +181,7 @@ function Hero({ image, category, title, date, readTime, index }: {
             transition={{ duration: 0.8, delay: 0.3 }}
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform duration-200" />
-            <span className="text-[8.5px] uppercase tracking-[0.55em] font-semibold font-sans">The Journal</span>
+            <span className="text-[12px] tracking-[0.04em] font-semibold font-sans"><T k="journal.theJournal" /></span>
           </motion.div>
         </Link>
 
@@ -194,17 +194,17 @@ function Hero({ image, category, title, date, readTime, index }: {
             transition={{ duration: 1, delay: 0.22 }}
           >
             <span
-              className="inline-block text-white text-[8px] uppercase tracking-[0.55em] font-semibold font-sans px-4 py-2"
+              className="inline-block text-white text-[12px] tracking-[0.04em] font-semibold font-sans px-4 py-2"
               style={{ background: "rgba(250,248,245,0.1)", backdropFilter: "blur(14px)", border: "1px solid rgba(250,248,245,0.16)" }}
             >
               {category}
             </span>
             <span className="w-1 h-1 bg-white/20 rounded-full" />
-            <span className="text-white/35 text-[8.5px] uppercase tracking-[0.45em] font-sans">{date}</span>
+            <span className="text-white/35 text-[12px] tracking-[0.04em] font-sans">{date}</span>
             <span className="w-1 h-1 bg-white/20 rounded-full" />
             <div className="flex items-center gap-2">
               <Clock className="w-3 h-3 text-white/28" />
-              <span className="text-white/30 text-[8.5px] font-sans tracking-wide">{readTime} min read</span>
+              <span className="text-white/30 text-[11px] font-sans tracking-wide">{readTime} min read</span>
             </div>
           </motion.div>
 
@@ -260,7 +260,7 @@ function RelatedCard({ article, num }: { article: Article; num: number }) {
           </h4>
           <div className="flex items-center gap-1.5 text-[#371628]/30">
             <Clock className="w-2.5 h-2.5" />
-            <span className="text-[9px] font-sans">{article.readTime} min</span>
+            <span className="text-[11px] font-sans">{article.readTime} min</span>
           </div>
         </div>
         {/* Arrow */}
@@ -297,10 +297,10 @@ export default function JournalPost() {
   if (!article) {
     return (
       <div className="min-h-screen bg-[#FAF8F5] flex flex-col items-center justify-center gap-7">
-        <p className="font-serif text-3xl text-[#371628]/30">Article not found.</p>
+        <p className="font-serif text-3xl text-[#371628]/30"><T k="journal.articleNotFound" /></p>
         <Link href="/journal">
-          <button className="text-[9px] uppercase tracking-[0.5em] font-semibold font-sans text-[#371628]/45 hover:text-[#371628] transition-colors border-b border-[#371628]/20 hover:border-[#371628]/50 pb-0.5">
-            Return to The Journal
+          <button className="text-[12px] tracking-[0.04em] font-semibold font-sans text-[#371628]/45 hover:text-[#371628] transition-colors border-b border-[#371628]/20 hover:border-[#371628]/50 pb-0.5">
+            <T k="journal.returnToJournal" />
           </button>
         </Link>
       </div>
@@ -383,7 +383,7 @@ export default function JournalPost() {
         {/* Closing ornament */}
         <div className="flex items-center gap-5 mt-20 mb-16">
           <div className="flex-1 h-px bg-[#371628]/8" />
-          <span className="font-sans text-[7.5px] uppercase tracking-[0.65em] font-semibold text-[#371628]/18 whitespace-nowrap">
+          <span className="font-sans text-[7.5px] tracking-[0.04em] font-semibold text-[#371628]/18 whitespace-nowrap">
             Canvas Real Estate · Geelong
           </span>
           <div className="flex-1 h-px bg-[#371628]/8" />
@@ -416,16 +416,16 @@ export default function JournalPost() {
             <FadeIn>
               <div className="flex items-end justify-between mb-1">
                 <div>
-                  <Eyebrow>Continue Reading</Eyebrow>
+                  <Eyebrow><T k="journal.continueReading" /></Eyebrow>
                   <h2
                     className="font-serif font-normal text-[#371628] mt-3"
                     style={{ fontSize: "clamp(1.5rem, 2.8vw, 2.1rem)" }}
                   >
-                    More from the Journal
+                    <T k="journal.moreFromJournal" />
                   </h2>
                 </div>
                 <Link href="/journal">
-                  <button className="hidden md:flex items-center gap-2.5 text-[8.5px] uppercase tracking-[0.45em] font-semibold font-sans text-[#371628]/35 hover:text-[#371628] transition-colors duration-300">
+                  <button className="hidden md:flex items-center gap-2.5 text-[12px] tracking-[0.04em] font-semibold font-sans text-[#371628]/35 hover:text-[#371628] transition-colors duration-300">
                     View all <ArrowRight className="w-3 h-3" />
                   </button>
                 </Link>

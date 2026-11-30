@@ -197,7 +197,7 @@ function AgentPanel({
 
         <div className="relative z-10 max-w-md">
           <FadeUp>
-            <p className={`text-xs uppercase tracking-[0.35em] font-semibold font-sans mb-5 ${eyebrowColor}`}>{role}</p>
+            <p className={`text-[13px] tracking-[0.04em] font-semibold font-sans mb-5 ${eyebrowColor}`}>{role}</p>
           </FadeUp>
 
           <HeadingReveal delay={0.05}>
@@ -348,7 +348,7 @@ function ManifestoSection({
 
         {/* Eyebrow */}
         <motion.p
-          className="text-[9px] uppercase tracking-[0.45em] font-sans font-semibold mb-16"
+          className="text-[12px] tracking-[0.04em] font-sans font-semibold mb-16"
           style={{ color: "rgba(250,248,245,0.35)" }}
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -403,7 +403,7 @@ function ManifestoSection({
         >
           <div className="w-16 h-px" style={{ background: "rgba(250,248,245,0.2)" }} />
           <p
-            className="text-[9px] uppercase tracking-[0.45em] font-sans"
+            className="text-[12px] tracking-[0.04em] font-sans"
             style={{ color: "rgba(250,248,245,0.28)" }}
           >
             {caption}
@@ -412,7 +412,7 @@ function ManifestoSection({
 
         {/* Hint */}
         <motion.p
-          className="mt-12 text-[9px] uppercase tracking-[0.4em] font-sans hidden md:block"
+          className="mt-12 text-[12px] tracking-[0.04em] font-sans hidden md:block"
           style={{ color: "rgba(250,248,245,0.22)" }}
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
@@ -506,7 +506,7 @@ export default function About() {
 
         <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-16 relative z-10">
           <motion.p
-            className="text-[9px] uppercase tracking-[0.65em] text-white/35 font-semibold font-sans mb-5"
+            className="text-[12px] tracking-[0.04em] text-white/35 font-semibold font-sans mb-5"
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.1 }}
           >
@@ -579,7 +579,7 @@ export default function About() {
             <div key={k} className="flex items-center shrink-0">
               {(content?.marqueeItems?.length ? content.marqueeItems : ["CANVAS REAL ESTATE", "GEELONG VICTORIA", "INDEPENDENT AGENCY", "LOCALLY TRUSTED", "BOUTIQUE SERVICE", "HONEST ADVICE", "GENUINE CARE"]).map((item, i) => (
                 <span key={i} className="flex items-center shrink-0">
-                  <span className="text-white/55 text-[10px] font-semibold tracking-[0.4em] uppercase font-sans px-8 whitespace-nowrap">
+                  <span className="text-white/55 text-[13px] font-semibold tracking-[0.04em] font-sans px-8 whitespace-nowrap">
                     {item}
                   </span>
                   <span className="text-white/20 text-base">·</span>
@@ -600,7 +600,7 @@ export default function About() {
             {/* Left — sticky heading + hover image */}
             <div className="lg:col-span-4 lg:sticky lg:top-36">
               <FadeUp>
-                <p className="text-[10px] uppercase tracking-[0.3em] text-[#371628]/40 font-semibold font-sans mb-6">
+                <p className="text-[13px] tracking-[0.04em] text-[#371628]/40 font-semibold font-sans mb-6">
                   {content?.valuesEyebrow || "What We Stand For"}
                 </p>
               </FadeUp>
@@ -651,7 +651,7 @@ export default function About() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#371628]/65 via-transparent to-transparent" />
                       <div className="absolute bottom-5 left-5">
-                        <p className="text-white/50 text-[10px] uppercase tracking-[0.35em] font-sans">{values[hoveredValue].num}</p>
+                        <p className="text-white/50 text-[13px] tracking-[0.04em] font-sans">{values[hoveredValue].num}</p>
                         <p className="text-white font-serif font-normal text-xl mt-1">{values[hoveredValue].title}</p>
                       </div>
                     </motion.div>
@@ -671,7 +671,7 @@ export default function About() {
                   >
                     <div className="flex gap-8 items-start">
                       {/* Number */}
-                      <span className="text-[10px] text-[#371628]/30 font-semibold tracking-[0.3em] font-sans pt-1 shrink-0 w-7">
+                      <span className="text-[10px] text-[#371628]/30 font-semibold tracking-[0.04em] font-sans pt-1 shrink-0 w-7">
                         {num}
                       </span>
 
@@ -714,7 +714,7 @@ export default function About() {
           <div className="flex flex-col md:flex-row justify-between items-end mb-14 gap-6">
             <div>
               <FadeUp>
-                <p className="text-[10px] uppercase tracking-[0.3em] text-[#371628]/40 font-semibold font-sans mb-5">
+                <p className="text-[13px] tracking-[0.04em] text-[#371628]/40 font-semibold font-sans mb-5">
                   {content?.galleryEyebrow || "Our Space"}
                 </p>
               </FadeUp>
@@ -774,7 +774,7 @@ export default function About() {
 
         <div className="relative z-10 max-w-3xl mx-auto px-8 md:px-14 text-center">
           <FadeUp>
-            <p className="text-[10px] uppercase tracking-[0.3em] text-white/35 font-semibold font-sans mb-8">
+            <p className="text-[13px] tracking-[0.04em] text-white/35 font-semibold font-sans mb-8">
               {content?.cta?.eyebrow || "Begin Your Journey"}
             </p>
           </FadeUp>
@@ -797,7 +797,7 @@ export default function About() {
             <div className="flex justify-center mb-20">
               <MagneticBtn
                 href={content?.cta?.href || "/contact"}
-                className="group relative inline-flex items-center gap-3 bg-white text-[#371628] font-bold font-sans text-sm uppercase tracking-[0.22em] px-12 py-5 rounded-full hover:bg-[#FAF8F5] active:scale-[0.97] transition-colors duration-300 shadow-2xl shadow-black/30"
+                className="group relative inline-flex items-center gap-3 bg-white text-[#371628] font-bold font-sans text-sm tracking-[0.04em] px-12 py-5 rounded-full hover:bg-[#FAF8F5] active:scale-[0.97] transition-colors duration-300 shadow-2xl shadow-black/30"
               >
                 {content?.cta?.label || "Book Consultation"}
                 <motion.span

@@ -1,3 +1,4 @@
+import {LABEL_GROUPS, labelField} from '../../src/lib/cms/labels'
 import {CogIcon} from '@sanity/icons/Cog'
 import {DocumentIcon} from '@sanity/icons/Document'
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
@@ -24,7 +25,7 @@ const seo = defineType({
   fieldsets: [
     {name: 'search', title: 'Google search', options: {collapsible: true, collapsed: false}},
     {name: 'answers', title: 'Answer engines (AEO): featured snippets, voice, AI overviews', options: {collapsible: true, collapsed: false}},
-    {name: 'ai', title: 'AI search (GEO): ChatGPT, Perplexity, Gemini, Claude', options: {collapsible: true, collapsed: true}},
+    {name: 'ai', title: 'AI search (GEO): ChatGPT, Perplexity, Gemini, Copilot', options: {collapsible: true, collapsed: true}},
     {name: 'social', title: 'Social sharing', options: {collapsible: true, collapsed: true}},
     {name: 'indexing', title: 'Indexing & crawling', options: {collapsible: true, collapsed: true}},
   ],
@@ -650,9 +651,25 @@ const review = defineType({
 
 const siteSettings = defineType({
   name: 'siteSettings', title: 'Site settings', type: 'document', icon: CogIcon,
-  groups: [{name: 'business', title: 'Business', default: true}, {name: 'reviews', title: 'Reviews'}, {name: 'social', title: 'Social'}, {name: 'seo', title: 'SEO'}],
+  groups: [{name: 'business', title: 'Business', default: true}, {name: 'reviews', title: 'Reviews'}, {name: 'social', title: 'Social'}, {name: 'seo', title: 'SEO'}, {name: 'tracking', title: 'Tracking'}, {name: 'labels', title: 'Interface text'}],
   fields: [
     defineField({name: 'businessName', type: 'string', group: 'business', initialValue: 'Canvas Real Estate', validation: (r) => r.required()}),
+    defineField({
+      name: 'gtmId', title: 'Google Tag Manager container ID', group: 'tracking', type: 'string',
+      description: 'Looks like GTM-XXXXXXX. Find it in Google Tag Manager (tagmanager.google.com) at the top of your container. Leave empty to turn tracking off. Every successful enquiry form sends a "generate_lead" event you can use for Google Ads and GA4 conversions.',
+      validation: (r) => r.regex(/^GTM-[A-Z0-9]{4,12}$/, {name: 'GTM ID'}),
+    }),
+    defineField({
+      name: 'labels', title: 'Interface text', group: 'labels', type: 'object',
+      description: 'Small words used across the website: labels, buttons and form fields. Leave a field empty to use the wording shown in grey.',
+      options: {collapsible: false},
+      fieldsets: Object.entries(LABEL_GROUPS).map(([name, g]) => ({name, title: g.title, options: {collapsible: true, collapsed: true}})),
+      fields: Object.entries(LABEL_GROUPS).flatMap(([group, g]) =>
+        Object.entries(g.labels).map(([key, text]) =>
+          defineField({name: labelField(`${group}.${key}`), title: text, type: text.length > 60 ? 'text' : 'string', rows: 2, fieldset: group, placeholder: text} as never),
+        ),
+      ),
+    }),
     defineField({name: 'siteUrl', title: 'Website URL', type: 'url', group: 'business', initialValue: 'https://canvasrealestate.com.au', validation: (r) => r.required().uri({scheme: ['https']})}),
     defineField({name: 'tagline', type: 'text', rows: 3, group: 'business'}),
     defineField({name: 'phone', title: 'Main phone', type: 'string', group: 'business'}),
@@ -686,4 +703,59 @@ const siteSettings = defineType({
   preview: {prepare: () => ({title: 'Canvas Real Estate settings'})},
 })
 
-export const schemaTypes = [seo, faqItem, comparableSale, statementOfInformation, articleSection, agent, listing, rental, journalArticle, page, suburb, review, lpHero, lpText, lpImageText, lpCards, lpSteps, lpStats, lpListings, lpReviews, lpFaq, lpCta, lpForm, landingPage, siteSettings]
+
+/* Leads: website enquiries, saved automatically by the website (never created by hand). */
+const leadTracking = defineType({
+  name: 'leadTracking', title: 'Where the lead came from', type: 'object', readOnly: true,
+  fields: [
+    defineField({name: 'source', type: 'string', description: 'Google search, Google Ads, Facebook / Instagram, a website, or Direct.'}),
+    defineField({name: 'formType', title: 'Form', type: 'string'}),
+    defineField({name: 'page', title: 'Page the form was on', type: 'string'}),
+    defineField({name: 'landingPage', title: 'First page of the visit', type: 'string'}),
+    defineField({name: 'referrer', title: 'Came from website', type: 'string'}),
+    defineField({name: 'utmSource', title: 'Campaign source (utm_source)', type: 'string'}),
+    defineField({name: 'utmMedium', title: 'Campaign medium (utm_medium)', type: 'string'}),
+    defineField({name: 'utmCampaign', title: 'Campaign name (utm_campaign)', type: 'string'}),
+    defineField({name: 'utmTerm', title: 'Keyword (utm_term)', type: 'string'}),
+    defineField({name: 'utmContent', title: 'Ad content (utm_content)', type: 'string'}),
+    defineField({name: 'adClickId', title: 'Ad click ID (Google / Facebook / Microsoft)', type: 'string'}),
+    defineField({name: 'firstVisit', title: 'First visit', type: 'string'}),
+  ],
+})
+
+const LEAD_STATUS = [
+  {title: 'New', value: 'new'},
+  {title: 'Contacted', value: 'contacted'},
+  {title: 'Appraisal booked', value: 'appraisal'},
+  {title: 'Listed / signed', value: 'won'},
+  {title: 'Not proceeding', value: 'lost'},
+  {title: 'Spam', value: 'spam'},
+]
+
+const lead = defineType({
+  name: 'lead', title: 'Lead', type: 'document', icon: UserIcon, liveEdit: true,
+  fields: [
+    defineField({name: 'status', type: 'string', options: {list: LEAD_STATUS, layout: 'radio', direction: 'horizontal'}, initialValue: 'new'}),
+    defineField({name: 'assignedTo', title: 'Assigned to', type: 'reference', to: [{type: 'agent'}]}),
+    defineField({name: 'notes', title: 'Follow-up notes', type: 'text', rows: 5}),
+    defineField({name: 'name', type: 'string', readOnly: true}),
+    defineField({name: 'email', type: 'string', readOnly: true}),
+    defineField({name: 'phone', type: 'string', readOnly: true}),
+    defineField({name: 'enquiryType', title: 'Enquiry type', type: 'string', readOnly: true}),
+    defineField({name: 'property', type: 'string', readOnly: true}),
+    defineField({name: 'message', type: 'text', rows: 5, readOnly: true}),
+    defineField({name: 'receivedAt', title: 'Received', type: 'datetime', readOnly: true}),
+    defineField({name: 'problem', title: 'Problem', type: 'string', readOnly: true, hidden: ({value}) => !value, description: 'The email for this enquiry could not be sent - please contact this person.'}),
+    defineField({name: 'tracking', type: 'leadTracking'}),
+  ],
+  orderings: [{title: 'Newest first', name: 'newest', by: [{field: 'receivedAt', direction: 'desc'}]}],
+  preview: {
+    select: {name: 'name', type: 'enquiryType', status: 'status', source: 'tracking.source', date: 'receivedAt'},
+    prepare: ({name, type, status, source, date}) => ({
+      title: `${name || 'Unknown'} · ${type || 'Enquiry'}`,
+      subtitle: `${LEAD_STATUS.find((s) => s.value === status)?.title || 'New'} · ${source || 'Direct'} · ${date ? new Date(date).toLocaleDateString('en-AU') : ''}`,
+    }),
+  },
+})
+
+export const schemaTypes = [leadTracking, lead, seo, faqItem, comparableSale, statementOfInformation, articleSection, agent, listing, rental, journalArticle, page, suburb, review, lpHero, lpText, lpImageText, lpCards, lpSteps, lpStats, lpListings, lpReviews, lpFaq, lpCta, lpForm, landingPage, siteSettings]

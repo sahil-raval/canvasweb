@@ -1,3 +1,4 @@
+import {T} from '@/lib/cms/context'
 import Link from 'next/link'
 import {AnswerBox} from '@/components/AnswerBox'
 import {ContactForm} from '@/components/ContactForm'
@@ -36,7 +37,7 @@ function Heading({s, light = false, center = false, as: Tag = 'h2'}: {s: LpSecti
   return (
     <div className={`mb-10 ${center ? 'mx-auto max-w-2xl text-center' : ''}`}>
       {s.eyebrow && (
-        <p className={`mb-3 font-sans text-[10px] font-semibold uppercase tracking-[0.3em] ${light ? 'text-white/55' : 'text-[#371628]/50'}`}>{s.eyebrow}</p>
+        <p className={`mb-3 font-sans text-[13px] font-semibold tracking-[0.04em] ${light ? 'text-white/55' : 'text-[#371628]/50'}`}>{s.eyebrow}</p>
       )}
       {s.heading && (
         <Tag className={`font-serif text-3xl font-normal leading-tight md:text-5xl ${light ? 'text-white' : 'text-[#2a1f25]'}`}>{s.heading}</Tag>
@@ -58,7 +59,7 @@ function Hero({s, isFirst}: {s: LpSection; isFirst: boolean}) {
       )}
       <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/40 to-black/70" />
       <div className="container relative z-10 mx-auto px-6 md:px-12">
-        {s.eyebrow && <p className="mb-4 font-sans text-xs font-semibold uppercase tracking-[0.3em] text-white/70">{s.eyebrow}</p>}
+        {s.eyebrow && <p className="mb-4 font-sans text-[13px] font-semibold tracking-[0.04em] text-white/70">{s.eyebrow}</p>}
         {s.heading && <Tag className="mb-6 max-w-4xl font-serif text-5xl font-normal leading-[1.05] text-white md:text-7xl">{s.heading}</Tag>}
         {s.subheading && <p className="mb-10 max-w-2xl font-sans text-lg font-light leading-relaxed text-white/80 md:text-xl">{s.subheading}</p>}
         <div className="flex flex-wrap gap-4">
@@ -194,9 +195,9 @@ function Listings({s, content}: {s: LpSection; content: CmsContent}) {
           </div>
         ) : (
           <p className="font-sans text-[#2a1f25]/65">
-            No matching properties right now.{' '}
+            <T k="suburb.noMatches" />{' '}
             <Link href="/contact" className="text-[#371628] underline">
-              Register your interest
+              <T k="suburb.registerInterest" />
             </Link>
             .
           </p>
@@ -250,7 +251,7 @@ function FormSection({s}: {s: LpSection}) {
         <Heading s={s} />
         {text(s.body) && <p className="-mt-4 mb-8 font-sans text-[#2a1f25]/65">{text(s.body)}</p>}
         <div className="rounded-3xl bg-white p-8 shadow-sm md:p-12">
-          <ContactForm />
+          <ContactForm formType="Landing page" />
         </div>
       </div>
     </section>

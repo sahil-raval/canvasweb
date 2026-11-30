@@ -5,6 +5,7 @@
  * One <propertyList> with <residential>, <land>, <rental>, ... children.
  */
 import {XMLParser} from 'fast-xml-parser'
+import {fixCaps} from '../text-case.ts'
 
 export type FeedKind = 'listing' | 'rental'
 
@@ -234,8 +235,9 @@ const mapProperty = (feedType: string, p: Record<string, any>): FeedProperty | n
     baths: num(f.bathrooms),
     cars: num(f.garages) + num(f.carports) + num(f.openSpaces),
     land: landSize(p),
-    headline: text(p.headline),
-    description: paragraphs(text(p.description)),
+    // Agents sometimes type headlines in capitals; the website shows normal writing.
+    headline: fixCaps(text(p.headline)),
+    description: paragraphs(text(p.description)).map(fixCaps),
     features: collectFeatures(p),
     agents,
     images: objectsOf(p, 'img').slice(0, 31), // hero + up to 30 gallery images

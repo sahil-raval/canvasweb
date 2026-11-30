@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/lib/cms/context";
 
 import { motion } from "framer-motion";
 import { Bed, Bath, Car, MapPin, ArrowRight, Maximize2 } from "lucide-react";
@@ -51,13 +52,13 @@ export function ListingCard({ listing, index = 0 }: { listing: Listing; index?: 
           {/* Status + type badges */}
           <div className="absolute top-4 left-4 flex gap-2 z-10">
             <span
-              className="text-white text-[8px] font-semibold font-sans uppercase tracking-[0.4em] px-3 py-1.5"
+              className="text-white text-[12px] font-semibold font-sans tracking-[0.04em] px-3 py-1.5"
               style={{ background: "rgba(55,22,40,0.75)", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.12)" }}
             >
               {listing.status}
             </span>
             <span
-              className="text-white text-[8px] font-semibold font-sans uppercase tracking-[0.4em] px-3 py-1.5"
+              className="text-white text-[12px] font-semibold font-sans tracking-[0.04em] px-3 py-1.5"
               style={{ background: "rgba(255,255,255,0.15)", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.18)" }}
             >
               {listing.type}
@@ -128,7 +129,7 @@ export function ListingCard({ listing, index = 0 }: { listing: Listing; index?: 
             >
               {listing.land}
             </span>
-            <span className="text-[#371628]/35 font-sans text-xs">Land Area</span>
+            <span className="text-[#371628]/35 font-sans text-xs"><T k="listing.landArea" /></span>
           </div>
         )}
 
@@ -138,7 +139,7 @@ export function ListingCard({ listing, index = 0 }: { listing: Listing; index?: 
             <button
               className="w-full h-11 flex items-center justify-center gap-2.5 bg-[#371628] text-white font-sans font-semibold text-[13px] tracking-wide hover:bg-[#2d1020] transition-colors duration-300 group/btn"
             >
-              View Property
+              <T k="listing.viewProperty" />
               <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform duration-200" />
             </button>
           </Link>

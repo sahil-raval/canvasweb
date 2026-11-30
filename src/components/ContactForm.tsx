@@ -12,6 +12,8 @@ import {
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Honeypot, honeypotValue } from "@/components/Honeypot";
+import { useT } from "@/lib/cms/context";
+import { leadContext, trackLead } from "@/lib/leads";
 
 const formSchema = z.object({
   name: z.string().min(2, "Please enter your full name"),
@@ -34,8 +36,9 @@ const enquiryTypes = [
 const inputClass =
   "h-12 bg-[#FAF8F5] border border-[#371628]/15 rounded-xl text-gray-800 placeholder:text-gray-400 focus:border-[#371628] focus:ring-1 focus:ring-[#371628]/20 transition-all duration-200 text-sm";
 
-export function ContactForm({ dark = false }: { dark?: boolean }) {
+export function ContactForm({ dark = false, formType = "Contact form" }: { dark?: boolean; formType?: string }) {
   const { toast } = useToast();
+  const t = useT();
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -59,7 +62,7 @@ export function ContactForm({ dark = false }: { dark?: boolean }) {
       const res = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, website: honeypotValue(event?.target) }),
+        body: JSON.stringify({ ...data, website: honeypotValue(event?.target), context: leadContext(formType) }),
       });
 
       if (!res.ok) {
@@ -67,11 +70,12 @@ export function ContactForm({ dark = false }: { dark?: boolean }) {
         throw new Error((body as any).error ?? "Something went wrong");
       }
 
+      trackLead(formType, data.enquiryType);
       setSubmitted(true);
       form.reset();
     } catch (err: any) {
       toast({
-        title: "Could not send your message",
+        title: t("forms.errorTitle"),
         description: err?.message ?? "Please try again or call us directly.",
         variant: "destructive",
       });
@@ -80,7 +84,7 @@ export function ContactForm({ dark = false }: { dark?: boolean }) {
     }
   }
 
-  const labelClass = `text-[10px] font-semibold font-sans uppercase tracking-[0.3em] mb-1.5 ${dark ? "text-white/60" : "text-[#371628]/60"}`;
+  const labelClass = `text-[13px] font-semibold font-sans tracking-[0.04em] mb-1.5 ${dark ? "text-white/60" : "text-[#371628]/60"}`;
 
   if (submitted) {
     return (
@@ -88,9 +92,9 @@ export function ContactForm({ dark = false }: { dark?: boolean }) {
         <div className="w-20 h-20 rounded-full bg-[#371628]/10 flex items-center justify-center mb-6">
           <CheckCircle2 className="w-10 h-10 text-[#371628]" />
         </div>
-        <h3 className={`text-2xl font-serif mb-3 ${dark ? "text-white" : "text-gray-900"}`}>Message Sent!</h3>
+        <h3 className={`text-2xl font-serif mb-3 ${dark ? "text-white" : "text-gray-900"}`}>{t("forms.successTitle")}</h3>
         <p className={`text-sm max-w-xs ${dark ? "text-white/60" : "text-gray-500"}`}>
-          Pooja and Chandra will review your enquiry and get back to you within one business day.
+          {t("forms.successText")}
         </p>
       </div>
     );
@@ -104,18 +108,18 @@ export function ContactForm({ dark = false }: { dark?: boolean }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <FormField control={form.control} name="name" render={({ field }) => (
             <FormItem>
-              <FormLabel className={labelClass}>Full Name</FormLabel>
+              <FormLabel className={labelClass}>{t("forms.fullName")}</FormLabel>
               <FormControl>
-                <Input placeholder="Jane Doe" className={inputClass} {...field} />
+                <Input placeholder={t("forms.namePlaceholder")} className={inputClass} {...field} />
               </FormControl>
               <FormMessage className="text-xs" />
             </FormItem>
           )} />
           <FormField control={form.control} name="phone" render={({ field }) => (
             <FormItem>
-              <FormLabel className={labelClass}>Phone Number</FormLabel>
+              <FormLabel className={labelClass}>{t("forms.phoneNumber")}</FormLabel>
               <FormControl>
-                <Input placeholder="0400 000 000" className={inputClass} {...field} />
+                <Input placeholder={t("forms.phonePlaceholder")} className={inputClass} {...field} />
               </FormControl>
               <FormMessage className="text-xs" />
             </FormItem>
@@ -125,9 +129,9 @@ export function ContactForm({ dark = false }: { dark?: boolean }) {
         {/* Email */}
         <FormField control={form.control} name="email" render={({ field }) => (
           <FormItem>
-            <FormLabel className={labelClass}>Email Address</FormLabel>
+            <FormLabel className={labelClass}>{t("forms.emailAddress")}</FormLabel>
             <FormControl>
-              <Input placeholder="jane@example.com" type="email" className={inputClass} {...field} />
+              <Input placeholder={t("forms.emailPlaceholder")} type="email" className={inputClass} {...field} />
             </FormControl>
             <FormMessage className="text-xs" />
           </FormItem>
@@ -136,7 +140,7 @@ export function ContactForm({ dark = false }: { dark?: boolean }) {
         {/* Enquiry Type */}
         <FormField control={form.control} name="enquiryType" render={({ field }) => (
           <FormItem>
-            <FormLabel className={labelClass}>I'm Looking To…</FormLabel>
+            <FormLabel className={labelClass}>{t("forms.lookingTo")}</FormLabel>
             <FormControl>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {enquiryTypes.map((type) => (
@@ -162,10 +166,10 @@ export function ContactForm({ dark = false }: { dark?: boolean }) {
         {/* Message */}
         <FormField control={form.control} name="message" render={({ field }) => (
           <FormItem>
-            <FormLabel className={labelClass}>How Can We Help?</FormLabel>
+            <FormLabel className={labelClass}>{t("forms.howCanWeHelp")}</FormLabel>
             <FormControl>
               <Textarea
-                placeholder="Tell us about your property goals…"
+                placeholder={t("forms.messagePlaceholder")}
                 className={`${inputClass} h-auto min-h-[110px] py-3 resize-none`}
                 {...field}
               />
@@ -185,11 +189,11 @@ export function ContactForm({ dark = false }: { dark?: boolean }) {
           {loading ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              Sending…
+              {t("forms.sending")}
             </>
           ) : (
             <>
-              Send My Enquiry
+              {t("forms.submit")}
               <Send className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-0.5 transition-transform duration-200" />
             </>
           )}

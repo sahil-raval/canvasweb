@@ -12,7 +12,7 @@ const poojaImg = "/images/agent-pooja-new.jpg";
 const chandraImg = "/images/agent-chandra-new.jpg";
 import { ListingCard } from "@/components/ListingCard";
 import { ContactForm } from "@/components/ContactForm";
-import { useCms } from "@/lib/cms/context";
+import { useCms, T } from "@/lib/cms/context";
 import { isSold } from "@/lib/cms/listing";
 import { googleRating, homeReviews } from "@/lib/cms/reviews";
 import type { CmsReview } from "@/lib/cms/types";
@@ -203,7 +203,7 @@ export default function Home() {
         <div className="container relative z-10 mx-auto px-6 md:px-12 text-center text-white mt-20">
           <motion.p
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
-            className="text-xs md:text-sm uppercase tracking-[0.3em] text-white/70 font-semibold font-sans mb-6"
+            className="text-[13px] md:text-sm tracking-[0.04em] text-white/70 font-semibold font-sans mb-6"
           >
             {page?.eyebrow || "Geelong's Trusted Independent Agency"}
           </motion.p>
@@ -240,7 +240,7 @@ export default function Home() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2 }}
             className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
           >
-            <span className="text-white/40 text-[10px] uppercase tracking-[0.3em] font-sans">Scroll</span>
+            <span className="text-white/40 text-[13px] tracking-[0.04em] font-sans"><T k="general.scroll" /></span>
             <motion.div animate={{ y: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 1.6 }}
               className="w-px h-8 bg-gradient-to-b from-white/40 to-transparent" />
           </motion.div>
@@ -252,7 +252,7 @@ export default function Home() {
         <div className="container mx-auto px-6 md:px-12">
           <div className="flex flex-col md:flex-row justify-between items-end mb-14 gap-6">
             <div>
-              <p className="text-xs uppercase tracking-[0.3em] text-[#371628]/50 font-semibold font-sans mb-3">{hc.featuredEyebrow || "Curated For You"}</p>
+              <p className="text-[13px] tracking-[0.04em] text-[#371628]/50 font-semibold font-sans mb-3">{hc.featuredEyebrow || "Curated For You"}</p>
               <h2 className="text-4xl md:text-5xl font-serif text-gray-900 font-normal leading-tight">{hc.featuredHeading || "Featured Properties"}</h2>
               <p className="text-gray-500 font-sans mt-3 max-w-md text-sm leading-relaxed">{hc.featuredBody || "Each listing is hand-selected and expertly presented. Properties at this level move quickly."}</p>
             </div>
@@ -276,7 +276,7 @@ export default function Home() {
       <section className="py-28 bg-white">
         <div className="container mx-auto px-6 md:px-12">
           <div className="text-center max-w-2xl mx-auto mb-20">
-            <p className="text-xs uppercase tracking-[0.3em] text-[#371628]/50 font-semibold font-sans mb-4">{hc.processEyebrow || "How It Works"}</p>
+            <p className="text-[13px] tracking-[0.04em] text-[#371628]/50 font-semibold font-sans mb-4">{hc.processEyebrow || "How It Works"}</p>
             <h2 className="text-4xl md:text-5xl font-serif text-gray-900 font-normal leading-tight">{hc.processHeading || "Your Journey, Simplified"}</h2>
             <p className="text-gray-500 font-sans mt-4 text-sm leading-relaxed">{hc.processBody || "We've refined every step of the process so you feel informed, confident, and in control from day one."}</p>
           </div>
@@ -311,7 +311,7 @@ export default function Home() {
       <section className="py-28 bg-[#FAF8F5]">
         <div className="container mx-auto px-6 md:px-12">
           <div className="text-center max-w-2xl mx-auto mb-20">
-            <p className="text-xs uppercase tracking-[0.3em] text-[#371628]/50 font-semibold font-sans mb-4">{hc.pillarsEyebrow || "The Canvas Difference"}</p>
+            <p className="text-[13px] tracking-[0.04em] text-[#371628]/50 font-semibold font-sans mb-4">{hc.pillarsEyebrow || "The Canvas Difference"}</p>
             <h2 className="text-4xl md:text-5xl font-serif text-gray-900 font-normal">{hc.pillarsHeading || "Why Choose Canvas?"}</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -342,7 +342,7 @@ export default function Home() {
   <div className="container mx-auto px-6 md:px-12 relative z-10">
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
       <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
-        <p className="text-xs uppercase tracking-[0.3em] text-white/50 font-semibold font-sans mb-4">{hc.teamEyebrow || "Meet the Team"}</p>
+        <p className="text-[13px] tracking-[0.04em] text-white/50 font-semibold font-sans mb-4">{hc.teamEyebrow || "Meet the Team"}</p>
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-normal leading-tight mb-6">
           {hc.teamHeading || <>Real People.<br />Real Results.</>}
         </h2>
@@ -395,7 +395,7 @@ export default function Home() {
       <section className="py-28 bg-white">
         <div className="container mx-auto px-6 md:px-12">
           <div className="text-center mb-16">
-            <p className="text-xs uppercase tracking-[0.3em] text-[#371628]/50 font-semibold font-sans mb-4">{hc.reviewsEyebrow || "Client Stories"}</p>
+            <p className="text-[13px] tracking-[0.04em] text-[#371628]/50 font-semibold font-sans mb-4">{hc.reviewsEyebrow || "Client Stories"}</p>
             <h2 className="text-4xl md:text-5xl font-serif text-gray-900 font-normal">{hc.reviewsHeading || "What Our Clients Say"}</h2>
             <GoogleRatingLine summary={rating} />
           </div>
@@ -413,7 +413,7 @@ export default function Home() {
               style={{ background: "linear-gradient(145deg, #371628 0%, #1a0d14 100%)" }}
             >
               <div>
-                <p className="text-xs uppercase tracking-[0.3em] text-white/50 font-semibold font-sans mb-4">{hc.contactEyebrow || "Let's Talk"}</p>
+                <p className="text-[13px] tracking-[0.04em] text-white/50 font-semibold font-sans mb-4">{hc.contactEyebrow || "Let's Talk"}</p>
                 <h2 className="text-3xl md:text-4xl font-serif font-normal text-white leading-tight mb-6">
                   {hc.contactHeading || "Ready to make your move?"}
                 </h2>
@@ -426,7 +426,7 @@ export default function Home() {
                       <Phone className="w-5 h-5 text-white/70" />
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-[0.3em] font-sans text-white/40">Call Us</p>
+                      <p className="text-[13px] tracking-[0.04em] font-sans text-white/40"><T k="general.callUs" /></p>
                       <p className="text-white font-semibold font-sans text-sm">{phone}</p>
                     </div>
                   </a>
@@ -435,7 +435,7 @@ export default function Home() {
                       <Mail className="w-5 h-5 text-white/70" />
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-[0.3em] font-sans text-white/40">Email Us</p>
+                      <p className="text-[13px] tracking-[0.04em] font-sans text-white/40"><T k="general.emailUs" /></p>
                       <p className="text-white font-semibold font-sans text-sm break-all">{email}</p>
                     </div>
                   </a>
@@ -453,7 +453,7 @@ export default function Home() {
             </div>
             <div className="lg:col-span-3 bg-white p-10 md:p-14">
               <h3 className="text-2xl font-serif font-normal text-gray-900 mb-8">{hc.formHeading || "Send Your Enquiry"}</h3>
-              <ContactForm />
+              <ContactForm formType="Home page" />
             </div>
           </div>
         </div>

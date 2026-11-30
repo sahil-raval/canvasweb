@@ -3,7 +3,7 @@
 
 const poojaImg = "/images/agent-pooja-new.jpg";
 const chandraImg = "/images/agent-chandra-new.jpg";
-import { useCms } from "@/lib/cms/context";
+import { useCms, T } from "@/lib/cms/context";
 import { googleRating } from "@/lib/cms/reviews";
 import { motion } from "framer-motion";
 import RouterLink from "next/link";
@@ -46,7 +46,7 @@ export default function Contact() {
         </div>
         <div className="container mx-auto px-6 md:px-12 relative z-10">
           <motion.div initial={{ y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="text-center max-w-3xl mx-auto">
-            <p className="text-[10px] uppercase tracking-[0.3em] text-white/50 font-semibold font-sans mb-5">{page?.eyebrow || "We're Here For You"}</p>
+            <p className="text-[13px] tracking-[0.04em] text-white/50 font-semibold font-sans mb-5">{page?.eyebrow || "We're Here For You"}</p>
             <h1 className="text-5xl md:text-6xl font-serif font-normal text-white leading-tight mb-6">
               {page?.heading || "Let's Start the Conversation"}
             </h1>
@@ -86,7 +86,7 @@ export default function Contact() {
                       <Phone className="w-5 h-5 text-white/80" />
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-[0.3em] font-sans text-white/40 mb-1">Phone</p>
+                      <p className="text-[13px] tracking-[0.04em] font-sans text-white/40 mb-1"><T k="general.phone" /></p>
                       <p className="text-white font-semibold">{phone}</p>
                     </div>
                   </a>
@@ -95,7 +95,7 @@ export default function Contact() {
                       <Mail className="w-5 h-5 text-white/80" />
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-[0.3em] font-sans text-white/40 mb-1">Email</p>
+                      <p className="text-[13px] tracking-[0.04em] font-sans text-white/40 mb-1"><T k="general.email" /></p>
                       <p className="text-white font-semibold text-sm break-all">{email}</p>
                     </div>
                   </a>
@@ -104,7 +104,7 @@ export default function Contact() {
                       <MapPin className="w-5 h-5 text-white/80" />
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-[0.3em] font-sans text-white/40 mb-1">Location</p>
+                      <p className="text-[13px] tracking-[0.04em] font-sans text-white/40 mb-1"><T k="general.location" /></p>
                       <p className="text-white font-semibold">{siteSettings.location || "East Geelong, Victoria"}</p>
                       <p className="text-white/60 text-sm">{siteSettings.serviceArea || "Serving all Geelong suburbs"}</p>
                     </div>
@@ -114,7 +114,7 @@ export default function Contact() {
                       <Clock className="w-5 h-5 text-white/80" />
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-[0.3em] font-sans text-white/40 mb-1">Hours</p>
+                      <p className="text-[13px] tracking-[0.04em] font-sans text-white/40 mb-1"><T k="general.hours" /></p>
                       <p className="text-white font-semibold">{siteSettings.weekdayHours || "Mon–Fri: 9am – 6pm"}</p>
                       <p className="text-white/60 text-sm">{siteSettings.weekendHours || "Sat: 10am – 3pm · Sun: By appt."}</p>
                     </div>
@@ -123,7 +123,7 @@ export default function Contact() {
 
                 {/* Social */}
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.3em] font-sans text-white/40 mb-4">Follow Us</p>
+                  <p className="text-[13px] tracking-[0.04em] font-sans text-white/40 mb-4"><T k="general.followUs" /></p>
                   <div className="flex gap-3">
                     {(siteSettings.socialLinks || []).map((social) => {
                       const Icon = socialIcons[social.platform.toLowerCase() as keyof typeof socialIcons] || Instagram;
@@ -138,7 +138,7 @@ export default function Contact() {
 
               {/* Agent cards */}
               <div className="mt-12 pt-10 border-t border-white/10">
-                <p className="text-[10px] uppercase tracking-[0.3em] font-sans text-white/40 mb-5">Your Agents</p>
+                <p className="text-[13px] tracking-[0.04em] font-sans text-white/40 mb-5"><T k="general.yourAgents" /></p>
                 <div className="flex gap-3">
                   {(agents.length > 0 ? agents.slice(0, 2) : [
                     { key: "pooja", name: "Pooja Patel", role: "Director", photo: poojaImg },
@@ -158,7 +158,7 @@ export default function Contact() {
 
             {/* Right — Form */}
             <div className="lg:col-span-3 p-10 md:p-14">
-              <p className="text-[10px] uppercase tracking-[0.3em] text-[#371628]/60 font-semibold font-sans mb-2">{cc.formEyebrow || "Enquiry Form"}</p>
+              <p className="text-[13px] tracking-[0.04em] text-[#371628]/60 font-semibold font-sans mb-2">{cc.formEyebrow || "Enquiry Form"}</p>
               <h2 className="text-2xl font-serif font-normal text-gray-900 mb-8">{cc.formHeading || "Tell Us What You Need"}</h2>
               <ContactForm />
             </div>

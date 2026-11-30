@@ -1,6 +1,6 @@
 /**
  * /llms.txt — a plain-text summary of the agency and its current listings for AI
- * assistants (ChatGPT, Perplexity, Claude, Gemini). Built from the same live content.
+ * assistants (ChatGPT, Perplexity, Gemini, Copilot). Built from the same live content.
  */
 import {isSold} from '@/lib/cms/listing'
 import {SITE_URL} from '@/lib/cms/config'

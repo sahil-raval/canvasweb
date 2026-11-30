@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Phone } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useCms } from "@/lib/cms/context";
+import { useCms, T } from "@/lib/cms/context";
 const logoPng = "/images/logo-dark.png";
 
 export function Navbar() {
@@ -85,7 +85,7 @@ export function Navbar() {
               </a>
               <Link href="/contact">
                 <button className="bg-[#371628] text-white text-sm font-semibold px-6 py-2.5 rounded-xl hover:bg-[#2d1020] active:scale-95 transition-all duration-200 shadow-md shadow-[#371628]/20">
-                  Appraisal
+                  <T k="general.navButton" />
                 </button>
               </Link>
             </div>
@@ -140,7 +140,7 @@ export function Navbar() {
                 </a>
                 <Link href="/contact" onClick={() => setMobileMenuOpen(false)}>
                   <button className="w-full bg-[#371628] text-white font-semibold py-4 rounded-2xl text-lg mt-2 hover:bg-[#2d1020] transition-colors">
-                    Book Appraisal
+                    <T k="footer.ctaButton" />
                   </button>
                 </Link>
               </div>

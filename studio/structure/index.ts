@@ -9,6 +9,34 @@ export const structure: StructureResolver = (S) =>
     .title('Canvas Content')
     .items([
       S.listItem()
+        .title('Leads')
+        .icon(UserIcon)
+        .child(
+          S.list().title('Leads').items(
+            [
+              ['New leads', 'status == "new" || !defined(status)'],
+              ['Contacted', 'status == "contacted"'],
+              ['Appraisal booked', 'status == "appraisal"'],
+              ['Listed / signed', 'status == "won"'],
+              ['Not proceeding', 'status == "lost"'],
+              ['All leads', 'true'],
+            ].map(([title, filter]) =>
+              S.listItem()
+                .title(title)
+                .id(title.toLowerCase().replace(/[^a-z]+/g, '-'))
+                .child(
+                  S.documentList()
+                    .title(title)
+                    .schemaType('lead')
+                    .filter(`_type == "lead" && (${filter})`)
+                    .defaultOrdering([{field: 'receivedAt', direction: 'desc'}])
+                    .initialValueTemplates([]),
+                ),
+            ),
+          ),
+        ),
+      S.divider(),
+      S.listItem()
         .title('Site Settings')
         .icon(CogIcon)
         .child(S.document().schemaType('siteSettings').documentId('siteSettings').title('Site Settings')),

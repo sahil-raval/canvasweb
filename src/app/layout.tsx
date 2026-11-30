@@ -4,6 +4,8 @@ import '@fontsource-variable/playfair-display'
 import './globals.css'
 import {JsonLd} from '@/components/JsonLd'
 import {SiteShell} from '@/components/SiteShell'
+import {GoogleTagManagerBody, GoogleTagManagerHead} from '@/components/GoogleTagManager'
+import {LeadAttribution} from '@/components/LeadAttribution'
 import {SITE_URL} from '@/lib/cms/config'
 import {CmsProvider} from '@/lib/cms/context'
 import {getContent} from '@/lib/cms/fetch'
@@ -32,10 +34,13 @@ export default async function RootLayout({children}: {children: React.ReactNode}
         <link rel="preconnect" href="https://cdn.sanity.io" />
       </head>
       <body>
+        <GoogleTagManagerBody id={content.siteSettings.gtmId || process.env.NEXT_PUBLIC_GTM_ID} />
+        <GoogleTagManagerHead id={content.siteSettings.gtmId || process.env.NEXT_PUBLIC_GTM_ID} />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[300] focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:text-[#371628]">
           Skip to content
         </a>
         <CmsProvider content={shellContent(content)}>
+          <LeadAttribution />
           <SiteShell>{children}</SiteShell>
         </CmsProvider>
         <JsonLd data={[businessSchema(content), websiteSchema(content)]} />

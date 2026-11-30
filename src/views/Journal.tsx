@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, Clock } from "lucide-react";
 import type { Article } from "@/lib/cms/types";
-import { useCms } from "@/lib/cms/context";
+import { useCms, T } from "@/lib/cms/context";
 
 const CATEGORIES = ["All", "Market Insights", "Selling Guide", "Buying Guide", "Renting & Investing", "Lifestyle", "Design"];
 const PAGE_SIZE = 12;
@@ -18,7 +18,7 @@ const TICKER_ITEMS = [
 /* ─── Eyebrow label ─────────────────────────────────────── */
 function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (
-    <span className={`text-[9px] uppercase tracking-[0.55em] font-semibold font-sans block ${light ? "text-white/35" : "text-[#371628]/35"}`}>
+    <span className={`text-[12px] tracking-[0.04em] font-semibold font-sans block ${light ? "text-white/35" : "text-[#371628]/35"}`}>
       {children}
     </span>
   );
@@ -54,7 +54,7 @@ function MarqueeTape({items = TICKER_ITEMS}: {items?: string[]}) {
         {repeated.map((item, i) => (
           <span
             key={i}
-            className={`font-sans text-[8.5px] uppercase tracking-[0.65em] font-medium ${
+            className={`font-sans text-[12px] tracking-[0.04em] font-medium ${
               item === "·" ? "text-[#371628]/15" : "text-[#371628]/28"
             }`}
           >
@@ -74,7 +74,7 @@ function CategoryFilter({ active, onChange, categories = CATEGORIES }: { active:
         <button
           key={cat}
           onClick={() => onChange(cat)}
-          className="relative px-5 py-3 text-[9px] uppercase tracking-[0.45em] font-semibold font-sans transition-colors duration-300 group"
+          className="relative px-5 py-3 text-[12px] tracking-[0.04em] font-semibold font-sans transition-colors duration-300 group"
           style={{ color: active === cat ? "#371628" : "rgba(55,22,40,0.35)" }}
         >
           {cat}
@@ -112,7 +112,7 @@ function FeaturedCard({ article }: { article: Article }) {
           {/* Category pill */}
           <div className="absolute top-8 left-8">
             <span
-              className="inline-block text-white text-[8px] uppercase tracking-[0.5em] font-semibold font-sans px-4 py-2"
+              className="inline-block text-white text-[12px] tracking-[0.04em] font-semibold font-sans px-4 py-2"
               style={{ background: "rgba(55,22,40,0.5)", backdropFilter: "blur(12px)", border: "1px solid rgba(255,255,255,0.12)" }}
             >
               {article.category}
@@ -122,10 +122,10 @@ function FeaturedCard({ article }: { article: Article }) {
           {/* "Featured" vertical label */}
           <div className="absolute right-0 top-0 bottom-0 w-10 hidden lg:flex items-center justify-center border-l border-white/6">
             <span
-              className="font-sans text-[7px] uppercase tracking-[0.65em] font-semibold text-white/18 whitespace-nowrap"
+              className="font-sans text-[7px] tracking-[0.04em] font-semibold text-white/18 whitespace-nowrap"
               style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
             >
-              Featured Story
+              <T k="journal.featuredStory" />
             </span>
           </div>
         </div>
@@ -165,7 +165,7 @@ function FeaturedCard({ article }: { article: Article }) {
           <div className="relative flex items-center justify-between mt-10">
             <div className="flex items-center gap-2">
               <Clock className="w-3 h-3 text-white/22" />
-              <span className="text-white/25 text-[9px] font-sans tracking-wide">{article.readTime} min read</span>
+              <span className="text-white/25 text-[11px] font-sans tracking-wide">{article.readTime} min read</span>
             </div>
             <div
               className="w-10 h-10 border border-white/15 flex items-center justify-center group-hover:bg-white/8 group-hover:border-white/30 transition-all duration-500"
@@ -204,7 +204,7 @@ function PortraitCard({ article, num }: { article: Article; num: number }) {
         {/* Content pinned to bottom */}
         <div className="absolute bottom-0 left-0 right-0 p-9">
           <span
-            className="inline-block text-white text-[8px] uppercase tracking-[0.45em] font-semibold font-sans px-3.5 py-1.5 mb-5"
+            className="inline-block text-white text-[12px] tracking-[0.04em] font-semibold font-sans px-3.5 py-1.5 mb-5"
             style={{ background: "rgba(250,248,245,0.1)", border: "1px solid rgba(250,248,245,0.14)" }}
           >
             {article.category}
@@ -218,7 +218,7 @@ function PortraitCard({ article, num }: { article: Article; num: number }) {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Clock className="w-3 h-3 text-white/28" />
-              <span className="text-white/32 text-[9px] font-sans tracking-wide">{article.readTime} min read</span>
+              <span className="text-white/32 text-[11px] font-sans tracking-wide">{article.readTime} min read</span>
             </div>
             <motion.div
               className="w-9 h-9 border border-white/15 flex items-center justify-center"
@@ -264,7 +264,7 @@ function LandscapeCard({ article, num }: { article: Article; num: number }) {
           </div>
           <div className="flex items-center gap-1.5 mt-auto">
             <Clock className="w-2.5 h-2.5 text-[#371628]/28" />
-            <span className="text-[9px] text-[#371628]/30 font-sans">{article.readTime} min</span>
+            <span className="text-[11px] text-[#371628]/30 font-sans">{article.readTime} min</span>
           </div>
         </div>
       </div>
@@ -292,7 +292,7 @@ function TextFeatureCard({ article, num }: { article: Article; num: number }) {
         <div className="relative max-w-3xl">
           <div className="flex items-center gap-5 mb-10">
             <span
-              className="text-white text-[8px] uppercase tracking-[0.55em] font-semibold font-sans px-4 py-2"
+              className="text-white text-[12px] tracking-[0.04em] font-semibold font-sans px-4 py-2"
               style={{ border: "1px solid rgba(250,248,245,0.14)" }}
             >
               {article.category}
@@ -300,7 +300,7 @@ function TextFeatureCard({ article, num }: { article: Article; num: number }) {
             <div className="flex-1 h-px bg-white/8" />
             <div className="flex items-center gap-2">
               <Clock className="w-3 h-3 text-white/22" />
-              <span className="text-white/25 text-[9px] font-sans">{article.readTime} min read</span>
+              <span className="text-white/25 text-[11px] font-sans">{article.readTime} min read</span>
             </div>
           </div>
 
@@ -316,8 +316,8 @@ function TextFeatureCard({ article, num }: { article: Article; num: number }) {
           </p>
 
           <div className="flex items-center gap-3 group-hover:gap-4 transition-all duration-300">
-            <span className="text-[9px] uppercase tracking-[0.5em] font-semibold font-sans text-white/38 group-hover:text-white/75 transition-colors duration-300">
-              Read Article
+            <span className="text-[12px] tracking-[0.04em] font-semibold font-sans text-white/38 group-hover:text-white/75 transition-colors duration-300">
+              <T k="journal.readArticle" />
             </span>
             <ArrowRight className="w-3.5 h-3.5 text-white/32 group-hover:text-white/75 transition-colors duration-300" />
           </div>
@@ -343,7 +343,7 @@ function GridCard({ article, num }: { article: Article; num: number }) {
           <div className="absolute inset-0 bg-gradient-to-t from-[#371628]/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
           <div className="absolute top-6 left-6">
             <span
-              className="inline-block text-white text-[8px] uppercase tracking-[0.45em] font-semibold font-sans px-3.5 py-1.5"
+              className="inline-block text-white text-[12px] tracking-[0.04em] font-semibold font-sans px-3.5 py-1.5"
               style={{ background: "rgba(55,22,40,0.55)", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.1)" }}
             >
               {article.category}
@@ -369,8 +369,8 @@ function GridCard({ article, num }: { article: Article; num: number }) {
             {article.excerpt}
           </p>
           <div className="flex items-center gap-2.5 text-[#371628]">
-            <span className="text-[8.5px] uppercase tracking-[0.4em] font-semibold font-sans opacity-40 group-hover:opacity-100 transition-opacity duration-300">
-              Read Article
+            <span className="text-[12px] tracking-[0.04em] font-semibold font-sans opacity-40 group-hover:opacity-100 transition-opacity duration-300">
+              <T k="journal.readArticle" />
             </span>
             <ArrowRight className="w-3 h-3 opacity-38 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all duration-300" />
           </div>
@@ -417,7 +417,7 @@ function Hero({
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-16 relative z-10">
         <motion.p
-          className="text-[9px] uppercase tracking-[0.65em] text-white/35 font-semibold font-sans mb-5"
+          className="text-[12px] tracking-[0.04em] text-white/35 font-semibold font-sans mb-5"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.1 }}
@@ -503,7 +503,7 @@ export default function Journal() {
 
         {/* ── Featured ── */}
         <FadeUp className="mb-5">
-           <Eyebrow>{content?.featuredLabel || "Featured Story"}</Eyebrow>
+           <Eyebrow>{content?.featuredLabel || "Featured story"}</Eyebrow>
         </FadeUp>
         <FadeUp>
           <FeaturedCard article={featured} />
@@ -602,11 +602,11 @@ export default function Journal() {
 
         {/* ── Footer rule ── */}
         <div className="mt-32 pt-10 border-t border-[#371628]/8 flex flex-col md:flex-row items-center justify-between gap-5">
-          <p className="font-sans text-[8.5px] text-[#371628]/22 tracking-[0.4em] uppercase">
+          <p className="font-sans text-[12px] text-[#371628]/22 tracking-[0.04em]">
              {content?.footerText || "Canvas Real Estate · Geelong · Est. 2015"}
           </p>
           <Link href={page?.ctaHref || content?.footerCtaHref || "/contact"}>
-            <button className="text-[8.5px] uppercase tracking-[0.45em] font-semibold font-sans text-[#371628]/35 hover:text-[#371628] transition-colors duration-300 border-b border-[#371628]/15 hover:border-[#371628]/45 pb-0.5">
+            <button className="text-[12px] tracking-[0.04em] font-semibold font-sans text-[#371628]/35 hover:text-[#371628] transition-colors duration-300 border-b border-[#371628]/15 hover:border-[#371628]/45 pb-0.5">
                {page?.ctaLabel || content?.footerCtaLabel || "Speak with our team"}
             </button>
           </Link>

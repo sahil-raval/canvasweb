@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { MapPin, Bed, Bath, Car, ArrowRight, Calendar, CheckCircle2 } from "lucide-react";
 import type { Rental } from "@/lib/cms/types";
-import { useCms } from "@/lib/cms/context";
+import { useCms, T } from "@/lib/cms/context";
 
 /* ─── Fade-up ────────────────────────────────────────────── */
 function FadeUp({ children, delay = 0, className = "" }: {
@@ -52,17 +52,17 @@ function RentalCard({ rental, index, ctaLabel = "View Property" }: { rental: Ren
           {/* Badges */}
           <div className="absolute top-4 left-4 flex gap-2 z-10">
             <span
-              className="text-white text-[8px] font-semibold font-sans uppercase tracking-[0.4em] px-3 py-1.5"
+              className="text-white text-[12px] font-semibold font-sans tracking-[0.04em] px-3 py-1.5"
               style={{ background: "rgba(55,22,40,0.7)", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.12)" }}
             >
-              For Rent
+              <T k="rental.forRent" />
             </span>
             {availableNow && (
               <span
-                className="text-white text-[8px] font-semibold font-sans uppercase tracking-[0.4em] px-3 py-1.5"
+                className="text-white text-[12px] font-semibold font-sans tracking-[0.04em] px-3 py-1.5"
                 style={{ background: "rgba(22,101,52,0.75)", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.12)" }}
               >
-                Available Now
+                <T k="rental.availableNow" />
               </span>
             )}
           </div>
@@ -111,7 +111,7 @@ function RentalCard({ rental, index, ctaLabel = "View Property" }: { rental: Ren
         {/* Availability chip */}
         <div className="flex items-center gap-2 mb-5">
           <Calendar className="w-3.5 h-3.5 text-[#371628]/35" strokeWidth={1.5} />
-          <span className="text-[9px] uppercase tracking-[0.4em] font-semibold font-sans text-[#371628]/45">
+          <span className="text-[12px] tracking-[0.04em] font-semibold font-sans text-[#371628]/45">
             Available: {rental.available}
           </span>
         </div>
@@ -164,7 +164,7 @@ export default function Rent() {
 
         <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-16 relative z-10">
           <motion.p
-            className="text-[9px] uppercase tracking-[0.65em] text-white/35 font-semibold font-sans mb-5"
+            className="text-[12px] tracking-[0.04em] text-white/35 font-semibold font-sans mb-5"
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.1 }}
           >
@@ -200,7 +200,7 @@ export default function Rent() {
 
       {/* ── PROCESS STRIP ── */}
       <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-16 pt-10 pb-2">
-        <p className="text-[9px] uppercase tracking-[0.5em] text-[#371628]/35 font-semibold">{content?.processEyebrow || "How It Works"}</p>
+        <p className="text-[12px] tracking-[0.04em] text-[#371628]/35 font-semibold">{content?.processEyebrow || "How It Works"}</p>
         <h2 className="font-serif text-2xl text-[#2a1f25] mt-2">{content?.processHeading || "Your next home, made simple"}</h2>
       </div>
       <div className="bg-white border-b border-[#371628]/8">
@@ -219,7 +219,7 @@ export default function Rent() {
               <div key={num} className="flex-1 min-w-[180px] px-8 py-7 flex items-start gap-4">
                 <span className="font-serif text-[#371628]/15 text-xl shrink-0 mt-0.5" style={{ fontVariantNumeric: "tabular-nums" }}>{num}</span>
                 <div>
-                  <p className="text-[9px] uppercase tracking-[0.5em] font-semibold font-sans text-[#371628]/40 mb-1">{label}</p>
+                  <p className="text-[12px] tracking-[0.04em] font-semibold font-sans text-[#371628]/40 mb-1">{label}</p>
                   <p className="font-sans text-[#2a1f25]/60 leading-snug" style={{ fontSize: "0.82rem" }}>{desc}</p>
                 </div>
               </div>
@@ -234,17 +234,17 @@ export default function Rent() {
         <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-16 pt-20 pb-8">
           <FadeUp className="flex items-center gap-5 mb-12">
             <div>
-              <p className="text-[9px] uppercase tracking-[0.55em] text-[#371628]/35 font-semibold font-sans mb-2">
+              <p className="text-[12px] tracking-[0.04em] text-[#371628]/35 font-semibold font-sans mb-2">
                  {content?.availableEyebrow || "Immediate Availability"}
               </p>
               <h2 className="font-serif font-normal text-[#2a1f25]" style={{ fontSize: "clamp(1.6rem, 3vw, 2.4rem)" }}>
-                 {content?.availableHeading || "Available Now"}
+                 {content?.availableHeading || "Available now"}
               </h2>
             </div>
             <div className="flex-1 h-px bg-[#371628]/8 hidden md:block" />
             <div className="hidden md:flex items-center gap-2 shrink-0">
               <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[9px] uppercase tracking-[0.4em] font-semibold font-sans text-[#371628]/35">
+              <span className="text-[12px] tracking-[0.04em] font-semibold font-sans text-[#371628]/35">
                 {available.length} {available.length === 1 ? "property" : "properties"}
               </span>
             </div>
@@ -263,7 +263,7 @@ export default function Rent() {
         <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-16 pt-16 pb-20">
           <FadeUp className="flex items-center gap-5 mb-12">
             <div>
-              <p className="text-[9px] uppercase tracking-[0.55em] text-[#371628]/35 font-semibold font-sans mb-2">
+              <p className="text-[12px] tracking-[0.04em] text-[#371628]/35 font-semibold font-sans mb-2">
                  {content?.upcomingEyebrow || "Coming Soon"}
               </p>
               <h2 className="font-serif font-normal text-[#2a1f25]" style={{ fontSize: "clamp(1.6rem, 3vw, 2.4rem)" }}>
@@ -297,7 +297,7 @@ export default function Rent() {
             <div className="absolute bottom-0 left-0 right-0 h-px bg-white/8" />
 
             <div className="relative max-w-2xl">
-              <p className="text-[9px] uppercase tracking-[0.65em] text-white/30 font-semibold font-sans mb-5">
+              <p className="text-[12px] tracking-[0.04em] text-white/30 font-semibold font-sans mb-5">
                 {content?.cta?.eyebrow || "Property Management"}
               </p>
               <h2

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Facebook, Instagram, Linkedin, Youtube, Mail, Phone, MapPin, ArrowRight } from "lucide-react";
-import { useCms } from "@/lib/cms/context";
+import { useCms, T } from "@/lib/cms/context";
 import { LEGAL_PAGES } from "@/lib/cms/routes";
 import { googleRating } from "@/lib/cms/reviews";
 import { Stars } from "@/components/Reviews";
@@ -60,7 +60,7 @@ export function Footer() {
 
             {/* Quick Links */}
             <div>
-              <h4 className="text-[10px] font-semibold font-sans uppercase tracking-[0.3em] text-white/40 mb-6">Navigation</h4>
+              <h4 className="text-[13px] font-semibold font-sans tracking-[0.04em] text-white/40 mb-6"><T k="footer.navigation" /></h4>
               <ul className="space-y-3">
                 {[
                   { label: "Home", href: "/" },
@@ -87,7 +87,7 @@ export function Footer() {
 
             {/* Contact */}
             <div>
-              <h4 className="text-[10px] font-semibold font-sans uppercase tracking-[0.3em] text-white/40 mb-6">Contact</h4>
+              <h4 className="text-[13px] font-semibold font-sans tracking-[0.04em] text-white/40 mb-6"><T k="footer.contact" /></h4>
               <ul className="space-y-5">
                 <li>
                   <a href={telHref(phone)} className="flex items-start gap-3 group">
@@ -95,7 +95,7 @@ export function Footer() {
                       <Phone className="w-4 h-4 text-white/70 group-hover:text-white transition-colors" />
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-[0.3em] font-sans text-white/40 mb-0.5">Phone</p>
+                      <p className="text-[13px] tracking-[0.04em] font-sans text-white/40 mb-0.5"><T k="general.phone" /></p>
                       <p className="text-sm text-white/80 group-hover:text-white transition-colors font-medium">{phone}</p>
                     </div>
                   </a>
@@ -106,7 +106,7 @@ export function Footer() {
                       <Mail className="w-4 h-4 text-white/70 group-hover:text-white transition-colors" />
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-[0.3em] font-sans text-white/40 mb-0.5">Email</p>
+                      <p className="text-[13px] tracking-[0.04em] font-sans text-white/40 mb-0.5"><T k="general.email" /></p>
                       <p className="text-sm text-white/80 group-hover:text-white transition-colors font-medium break-all">{email}</p>
                     </div>
                   </a>
@@ -116,7 +116,7 @@ export function Footer() {
                     <MapPin className="w-4 h-4 text-white/70" />
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase tracking-[0.3em] font-sans text-white/40 mb-0.5">Location</p>
+                    <p className="text-[13px] tracking-[0.04em] font-sans text-white/40 mb-0.5"><T k="general.location" /></p>
                     <address className="text-sm text-white/80 font-medium not-italic">
                       {a?.street && <>{a.street}<br /></>}
                       {a?.suburb ? `${a.suburb} ${a.state || "VIC"} ${a.postcode || ""}`.trim() : s.location || "Geelong, Victoria"}
@@ -129,13 +129,13 @@ export function Footer() {
 
             {/* CTA Block */}
             <div>
-              <h4 className="text-[10px] font-semibold font-sans uppercase tracking-[0.3em] text-white/40 mb-6">Ready to Move?</h4>
+              <h4 className="text-[13px] font-semibold font-sans tracking-[0.04em] text-white/40 mb-6"><T k="footer.ctaHeading" /></h4>
               <p className="text-white/60 text-sm leading-relaxed mb-6">
-                Book a no-obligation property appraisal with Geelong's most trusted independent agency.
+                <T k="footer.ctaBody" />
               </p>
               <Link href="/contact">
                 <button className="w-full bg-white text-[#371628] text-sm font-bold py-3.5 rounded-2xl hover:bg-white/90 active:scale-95 transition-all duration-200 shadow-lg shadow-black/20">
-                  Book Appraisal
+                  <T k="footer.ctaButton" />
                 </button>
               </Link>
               {rating && (

@@ -135,6 +135,10 @@ export interface Faq {
 }
 
 export interface SiteSettings {
+  /** Interface text overrides, keyed like listing_priceGuide. */
+  labels?: Record<string, string | undefined>;
+  /** Google Tag Manager container ID, e.g. GTM-XXXXXXX. */
+  gtmId?: string;
   businessName: string;
   siteUrl: string;
   tagline: string;

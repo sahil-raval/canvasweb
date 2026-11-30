@@ -1,3 +1,4 @@
+import { T } from "@/lib/cms/context";
 import {Star} from 'lucide-react'
 import type {RatingSummary} from '@/lib/cms/reviews'
 
@@ -42,7 +43,7 @@ export function ReviewActions({summary}: {summary: RatingSummary | null}) {
           rel="noopener noreferrer"
           className="inline-flex h-11 items-center rounded-xl border border-[#371628]/20 px-6 font-sans text-sm font-semibold text-[#371628] transition-colors hover:bg-[#371628]/5"
         >
-          Read all reviews on Google
+          <T k="general.readAllReviews" />
         </a>
       )}
       {summary.writeUrl && (
@@ -52,7 +53,7 @@ export function ReviewActions({summary}: {summary: RatingSummary | null}) {
           rel="noopener noreferrer"
           className="inline-flex h-11 items-center rounded-xl bg-[#371628] px-6 font-sans text-sm font-semibold text-white transition-colors hover:bg-[#4a1e35]"
         >
-          Worked with us? Leave a review
+          <T k="general.leaveReview" />
         </a>
       )}
     </div>

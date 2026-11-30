@@ -1,3 +1,4 @@
+import { T } from "@/lib/cms/context";
 import type {Faq} from '@/lib/cms/types'
 
 /**
@@ -10,7 +11,7 @@ export function FaqSection({faqs, heading = 'Frequently asked questions'}: {faqs
   return (
     <section aria-labelledby="faq-heading" className="bg-[#FAF8F5] py-20">
       <div className="container mx-auto max-w-3xl px-6 md:px-12">
-        <p className="mb-3 font-sans text-[10px] font-semibold uppercase tracking-[0.3em] text-[#371628]/50">Questions</p>
+        <p className="mb-3 font-sans text-[13px] font-semibold tracking-[0.04em] text-[#371628]/50"><T k="general.questions" /></p>
         <h2 id="faq-heading" className="mb-10 font-serif text-3xl text-[#2a1f25] md:text-4xl">
           {heading}
         </h2>

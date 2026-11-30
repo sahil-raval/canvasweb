@@ -10,7 +10,8 @@ import {
   FileText, LayoutTemplate, ExternalLink,
 } from "lucide-react";
 import type { Listing } from "@/lib/cms/types";
-import { useCms } from "@/lib/cms/context";
+import { leadContext, trackLead } from "@/lib/leads";
+import { useCms, T } from "@/lib/cms/context";
 import { Honeypot, honeypotValue } from "@/components/Honeypot";
 const poojaImg = "/images/agent-pooja-new.jpg";
 const chandraImg = "/images/agent-chandra-new.jpg";
@@ -18,7 +19,7 @@ const chandraImg = "/images/agent-chandra-new.jpg";
 /* ─── Eyebrow ────────────────────────────────────────────── */
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-[10px] uppercase tracking-[0.35em] text-[#371628]/45 font-semibold font-sans">
+    <p className="text-[13px] tracking-[0.04em] text-[#371628]/45 font-semibold font-sans">
       {children}
     </p>
   );
@@ -75,8 +76,8 @@ function PropertyDocumentCard({
           rel="noopener noreferrer"
           className="mt-6 w-full min-h-11 px-5 inline-flex items-center justify-between gap-4 bg-[#371628] text-white hover:bg-[#2a1f25] transition-colors"
         >
-          <span className="text-[9px] uppercase tracking-[0.32em] font-semibold font-sans">
-            View PDF
+          <span className="text-[12px] tracking-[0.04em] font-semibold font-sans">
+            <T k="listing.viewPdf" />
           </span>
           <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.6} />
         </a>
@@ -99,8 +100,8 @@ function FloorPlanCard({
   return (
     <FadeUp>
       <div className="border border-[#371628]/10 p-7 bg-white">
-        <Eyebrow>Property Document</Eyebrow>
-        <h3 className="font-serif text-[#2a1f25] text-2xl leading-tight mt-2 mb-5">Floor Plan</h3>
+        <Eyebrow><T k="listing.propertyDocument" /></Eyebrow>
+        <h3 className="font-serif text-[#2a1f25] text-2xl leading-tight mt-2 mb-5"><T k="listing.floorPlan" /></h3>
         {imageUrl && (
           <a href={imageUrl} target="_blank" rel="noopener noreferrer" className="block bg-[#FAF8F5] border border-[#371628]/8 p-3">
             <img loading="lazy" decoding="async"
@@ -117,8 +118,8 @@ function FloorPlanCard({
             rel="noopener noreferrer"
             className={`${imageUrl ? "mt-4" : ""} w-full min-h-11 px-5 inline-flex items-center justify-between gap-4 bg-[#371628] text-white hover:bg-[#2a1f25] transition-colors`}
           >
-            <span className="text-[9px] uppercase tracking-[0.32em] font-semibold font-sans">
-              View Floor Plan PDF
+            <span className="text-[12px] tracking-[0.04em] font-semibold font-sans">
+              <T k="listing.viewFloorPlanPdf" />
             </span>
             <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.6} />
           </a>
@@ -192,12 +193,13 @@ function EnquiryForm({ address, agentName }: { address: string; agentName: strin
       const res = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, property: address, enquiryType: "Buy a Property", website: honeypotValue(e.currentTarget) }),
+        body: JSON.stringify({ ...form, property: address, enquiryType: "Buy a Property", website: honeypotValue(e.currentTarget), context: leadContext("Property page") }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error((body as any).error ?? "Something went wrong");
       }
+      trackLead("Property page", "Buy a Property");
       setSent(true);
     } catch (err: any) {
       setError(err?.message ?? "Could not send. Please call us directly.");
@@ -212,7 +214,7 @@ function EnquiryForm({ address, agentName }: { address: string; agentName: strin
         <div className="w-12 h-12 bg-[#371628]/8 flex items-center justify-center mx-auto mb-5">
           <Check className="w-5 h-5 text-[#371628]" />
         </div>
-        <h3 className="font-serif text-[#2a1f25] text-xl mb-2">Enquiry Sent</h3>
+        <h3 className="font-serif text-[#2a1f25] text-xl mb-2"><T k="forms.enquirySent" /></h3>
         <p className="text-[#371628]/40 text-sm leading-relaxed font-sans">
           Thank you. {agentName} will be in touch within 24 hours.
         </p>
@@ -226,12 +228,12 @@ function EnquiryForm({ address, agentName }: { address: string; agentName: strin
     <form onSubmit={handleSubmit} className="relative space-y-4">
       <Honeypot />
       {[
-        { field: "name", label: "Full Name", type: "text", required: true },
-        { field: "email", label: "Email Address", type: "email", required: true },
-        { field: "phone", label: "Phone Number", type: "tel", required: false },
+        { field: "name", label: <T k="forms.fullName" />, type: "text", required: true },
+        { field: "email", label: <T k="forms.emailAddress" />, type: "email", required: true },
+        { field: "phone", label: <T k="forms.phoneNumber" />, type: "tel", required: false },
       ].map(({ field, label, type, required }) => (
         <div key={field}>
-          <label className="block text-[9px] uppercase tracking-[0.4em] text-[#371628]/38 font-semibold font-sans mb-2">{label}</label>
+          <label className="block text-[12px] tracking-[0.04em] text-[#371628]/38 font-semibold font-sans mb-2">{label}</label>
           <input
             type={type} required={required}
             value={(form as any)[field]}
@@ -241,7 +243,7 @@ function EnquiryForm({ address, agentName }: { address: string; agentName: strin
         </div>
       ))}
       <div>
-        <label className="block text-[9px] uppercase tracking-[0.4em] text-[#371628]/38 font-semibold font-sans mb-2">Message</label>
+        <label className="block text-[12px] tracking-[0.04em] text-[#371628]/38 font-semibold font-sans mb-2"><T k="forms.message" /></label>
         <textarea
           rows={4} value={form.message}
           onChange={(e) => setForm({ ...form, message: e.target.value })}
@@ -251,11 +253,11 @@ function EnquiryForm({ address, agentName }: { address: string; agentName: strin
       {error && <p className="text-red-500 text-xs text-center">{error}</p>}
       <button
         type="submit" disabled={loading}
-        className="w-full bg-[#371628] text-white text-[11px] font-semibold uppercase tracking-[0.3em] py-4 hover:bg-[#2d1020] transition-colors flex items-center justify-center gap-3 disabled:opacity-60"
+        className="w-full bg-[#371628] text-white text-[13px] font-semibold tracking-[0.04em] py-4 hover:bg-[#2d1020] transition-colors flex items-center justify-center gap-3 disabled:opacity-60"
       >
-        {loading ? "Sending…" : <> Send Enquiry <ArrowRight className="w-3.5 h-3.5" /> </>}
+        {loading ? <T k="forms.sending" /> : <> <T k="listing.sendEnquiry" /> <ArrowRight className="w-3.5 h-3.5" /> </>}
       </button>
-      <p className="text-center text-[9.5px] text-[#371628]/25 tracking-wide font-sans">
+      <p className="text-center text-[11px] text-[#371628]/25 tracking-wide font-sans">
         100% confidential · No obligation
       </p>
     </form>
@@ -266,7 +268,7 @@ function EnquiryForm({ address, agentName }: { address: string; agentName: strin
    MAIN PAGE
 ═══════════════════════════════════════════════════════════ */
 export default function ListingDetail() {
-  const { listings, agents } = useCms();
+  const { listings, agents, siteSettings } = useCms();
   const { slug }  = useParams<{ slug: string }>();
   const listing   = listings.find((item) => item.slug === (slug || ""));
   const heroRef   = useRef<HTMLElement>(null);
@@ -279,9 +281,9 @@ export default function ListingDetail() {
   if (!listing) {
     return (
       <div className="min-h-screen bg-[#FAF8F5] flex flex-col items-center justify-center gap-7">
-        <p className="font-serif text-3xl text-[#371628]/30">Property Not Found</p>
+        <p className="font-serif text-3xl text-[#371628]/30"><T k="listing.notFound" /></p>
         <Link href="/listings">
-          <button className="flex items-center gap-2 text-[9px] uppercase tracking-[0.5em] font-semibold font-sans text-[#371628]/40 hover:text-[#371628] transition-colors border-b border-[#371628]/20 hover:border-[#371628]/50 pb-0.5">
+          <button className="flex items-center gap-2 text-[12px] tracking-[0.04em] font-semibold font-sans text-[#371628]/40 hover:text-[#371628] transition-colors border-b border-[#371628]/20 hover:border-[#371628]/50 pb-0.5">
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Listings
           </button>
         </Link>
@@ -321,7 +323,7 @@ export default function ListingDetail() {
 
         <div className="absolute top-0 left-0 right-0 z-20 pt-6 px-6 md:px-10 mt-16">
           <Link href={listing.status === "Sold" ? "/sold" : "/listings"}>
-            <span className="inline-flex items-center gap-2.5 text-white/55 text-[9px] font-semibold font-sans uppercase tracking-[0.45em] hover:text-white transition-colors cursor-pointer">
+            <span className="inline-flex items-center gap-2.5 text-white/55 text-[12px] font-semibold font-sans tracking-[0.04em] hover:text-white transition-colors cursor-pointer">
               <ArrowLeft className="w-3.5 h-3.5" />
               {listing.address} · {listing.suburb}
             </span>
@@ -349,7 +351,7 @@ export default function ListingDetail() {
                 <p className="text-white/70 text-sm font-sans tracking-[0.08em]">
                   {listing.suburb}, {listing.state}
                 </p>
-                <span className="text-[9px] font-semibold font-sans uppercase tracking-[0.35em] text-white/45 border border-white/18 px-3 py-1 w-fit">
+                <span className="text-[12px] font-semibold font-sans tracking-[0.04em] text-white/45 border border-white/18 px-3 py-1 w-fit">
                   {listing.status}
                 </span>
               </motion.div>
@@ -363,7 +365,7 @@ export default function ListingDetail() {
         <div className="max-w-7xl mx-auto px-6 md:px-10">
           <div className="flex flex-wrap items-stretch divide-x divide-[#371628]/8">
             <div className="py-8 pr-8 md:pr-12 shrink-0">
-              <Eyebrow>Price Guide</Eyebrow>
+              <Eyebrow><T k="listing.priceGuide" /></Eyebrow>
               <p className="font-serif text-[#371628] mt-1" style={{ fontSize: "clamp(1.3rem, 2.5vw, 1.8rem)" }}>
                 {listing.price}
               </p>
@@ -372,10 +374,10 @@ export default function ListingDetail() {
               { icon: Bed,       value: listing.beds,  label: listing.beds === 1 ? "Bedroom" : "Bedrooms" },
               { icon: Bath,      value: listing.baths, label: listing.baths === 1 ? "Bathroom" : "Bathrooms" },
               { icon: Car,       value: listing.cars,  label: listing.cars === 1 ? "Car Space" : "Car Spaces" },
-              { icon: Maximize2, value: listing.land,  label: "Land Size" },
-              { icon: Home,      value: listing.type,  label: "Property Type" },
-            ].map(({ icon: Icon, value, label }) => (
-              <div key={label} className="py-8 px-6 md:px-10 flex flex-col gap-1">
+              { icon: Maximize2, value: listing.land,  label: <T k="listing.landSize" /> },
+              { icon: Home,      value: listing.type,  label: <T k="listing.propertyType" /> },
+            ].map(({ icon: Icon, value, label }, idx) => (
+              <div key={idx} className="py-8 px-6 md:px-10 flex flex-col gap-1">
                 <Icon className="w-4 h-4 text-[#371628]/35 mb-1" strokeWidth={1.5} />
                 <p className="font-serif text-[#2a1f25] text-lg leading-none">{value}</p>
                 <Eyebrow>{label}</Eyebrow>
@@ -395,7 +397,7 @@ export default function ListingDetail() {
 
               {/* Description */}
               <FadeUp>
-                <Eyebrow>About This Property</Eyebrow>
+                <Eyebrow><T k="listing.aboutProperty" /></Eyebrow>
               </FadeUp>
               <div className="space-y-6 mt-7 mb-14">
                 {listing.description.map((para, i) => (
@@ -409,7 +411,7 @@ export default function ListingDetail() {
 
               {/* Features */}
               <FadeUp>
-                <Eyebrow>Property Features</Eyebrow>
+                <Eyebrow><T k="listing.features" /></Eyebrow>
               </FadeUp>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3.5 mt-7 mb-14">
                 {listing.features.map((feat, i) => (
@@ -430,7 +432,7 @@ export default function ListingDetail() {
 
               {/* Photo Gallery */}
               <FadeUp>
-                <Eyebrow>Photo Gallery</Eyebrow>
+                <Eyebrow><T k="listing.gallery" /></Eyebrow>
               </FadeUp>
               <div className="grid grid-cols-12 gap-3 mt-7">
                 <FadeUp className="col-span-12 md:col-span-8">
@@ -472,7 +474,7 @@ export default function ListingDetail() {
 
               <FadeUp className="mt-5">
                 <button onClick={() => openLightbox(0)}
-                  className="text-[9px] font-semibold uppercase tracking-[0.35em] font-sans text-[#371628] border border-[#371628]/22 px-6 py-3 hover:bg-[#371628] hover:text-white transition-all duration-300">
+                  className="text-[12px] font-semibold tracking-[0.04em] font-sans text-[#371628] border border-[#371628]/22 px-6 py-3 hover:bg-[#371628] hover:text-white transition-all duration-300">
                   View All Photos ({allImages.length})
                 </button>
               </FadeUp>
@@ -501,8 +503,8 @@ export default function ListingDetail() {
                             </div>
                             <div>
                               <p className="font-serif text-[#2a1f25] text-lg leading-tight">{agent.name}</p>
-                              <p className="text-[10px] text-[#371628]/38 tracking-wide font-sans mt-0.5">{agent.role}</p>
-                              <p className="text-[10px] text-[#371628]/30 font-sans">Canvas Real Estate</p>
+                              <p className="text-[12px] text-[#371628]/50 font-sans mt-0.5">{agent.role}</p>
+                              <p className="text-[12px] text-[#371628]/40 font-sans">{siteSettings.businessName}</p>
                             </div>
                           </div>
                           <div className="space-y-2.5">
@@ -539,7 +541,7 @@ export default function ListingDetail() {
                 {/* Enquiry form */}
                 <FadeUp delay={0.08}>
                   <div className="border border-[#371628]/10 p-7 bg-white">
-                    <Eyebrow>Enquire About This Property</Eyebrow>
+                    <Eyebrow><T k="listing.enquire" /></Eyebrow>
                     <p className="font-serif text-[#2a1f25] mt-3 mb-6 leading-snug" style={{ fontSize: "1.1rem" }}>
                       {listing.address}, {listing.suburb}
                     </p>
@@ -558,7 +560,7 @@ export default function ListingDetail() {
                     </div>
                     <div>
                       <p className="font-sans font-medium text-[#2a1f25]/80 text-sm">{listing.suburb}, {listing.state}</p>
-                      <p className="text-[10px] text-[#371628]/35 font-sans">Geelong Region, Victoria</p>
+                      <p className="text-[10px] text-[#371628]/35 font-sans"><T k="general.region" /></p>
                     </div>
                   </div>
                 </FadeUp>
@@ -573,19 +575,19 @@ export default function ListingDetail() {
         <div className="max-w-7xl mx-auto px-6 md:px-10">
           <FadeUp className="flex items-end justify-between mb-10">
             <div>
-              <Eyebrow>Continue Browsing</Eyebrow>
+              <Eyebrow><T k="listing.continueBrowsing" /></Eyebrow>
               <h2 className="font-serif text-[#2a1f25] mt-2" style={{ fontSize: "clamp(1.5rem, 3vw, 2.2rem)", fontWeight: 400 }}>
-                More Properties
+                <T k="listing.moreProperties" />
               </h2>
             </div>
             <Link href={listing.status === "Sold" ? "/sold" : "/listings"}>
-              <button className="hidden md:flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.35em] font-sans text-[#371628]/38 hover:text-[#371628] transition-colors">
+              <button className="hidden md:flex items-center gap-2 text-[12px] font-semibold tracking-[0.04em] font-sans text-[#371628]/38 hover:text-[#371628] transition-colors">
                 All Listings <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </Link>
           </FadeUp>
           <Link href={listing.status === "Sold" ? "/sold" : "/listings"}>
-            <button className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.3em] font-sans text-[#371628] hover:opacity-60 transition-opacity md:hidden mb-8">
+            <button className="flex items-center gap-2 text-[12px] font-bold tracking-[0.04em] font-sans text-[#371628] hover:opacity-60 transition-opacity md:hidden mb-8">
               View All Listings <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </Link>
