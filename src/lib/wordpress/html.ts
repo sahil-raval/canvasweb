@@ -14,22 +14,36 @@ export function decode(s: string) {
 }
 export const clean = (s: string) => decode(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
 
+const INLINE = new Set(['span', 'strong', 'b', 'em', 'i', 'a', 'u', 'small', 'sup', 'sub', 'mark', 'code', 'abbr', 'time', 'br', 'font', 'label'])
+const SKIP = new Set(['script', 'style', 'noscript', 'iframe', 'form', 'figure', 'img', 'svg', 'button', 'input', 'select', 'textarea', 'video', 'audio', 'picture'])
+const isInline = (e: HTMLElement): boolean =>
+  INLINE.has(e.tagName?.toLowerCase()) && e.childNodes.every((c) => c.nodeType !== 1 || isInline(c as HTMLElement))
+// Page-builder buttons are links styled as buttons; their text is not part of the article.
+const isButton = (e: HTMLElement) => e.tagName?.toLowerCase() === 'a' && /button|btn/i.test(e.getAttribute('class') || '')
+
 /** Turn WordPress post HTML into the article sections used in Sanity. */
 export function htmlToSections(html: string): Section[] {
   const out: Array<Omit<Section, '_key'>> = []
+  const push = (type: Section['type'], raw: string) => {
+    const t = clean(raw)
+    if (t) out.push({type, text: t})
+  }
   const walk = (el: HTMLElement) => {
+    // Text and inline tags next to each other belong to one paragraph
+    // (page builders wrap numbers in spans: "The first <span>2</span> weeks").
+    let buffer = ''
+    const flush = () => { push('paragraph', buffer); buffer = '' }
     for (const node of el.childNodes) {
-      if (node.nodeType !== 1) {
-        const t = clean(node.rawText || '')
-        if (t) out.push({type: 'paragraph', text: t})
-        continue
-      }
+      if (node.nodeType !== 1) { buffer += node.rawText || ''; continue }
       const e = node as HTMLElement
       const tag = e.tagName?.toLowerCase()
-      if (['script', 'style', 'noscript', 'iframe', 'form', 'figure', 'img', 'svg'].includes(tag)) continue
-      if (/^h[1-6]$/.test(tag)) { const t = clean(e.innerHTML); if (t) out.push({type: 'heading', text: t}); continue }
-      if (tag === 'p') { const t = clean(e.innerHTML); if (t) out.push({type: 'paragraph', text: t}); continue }
-      if (tag === 'blockquote') { const t = clean(e.innerHTML); if (t) out.push({type: 'pullquote', text: t}); continue }
+      if (isButton(e)) continue
+      if (isInline(e)) { buffer += tag === 'br' ? ' ' : e.innerHTML; continue }
+      flush()
+      if (SKIP.has(tag)) continue
+      if (/^h[1-6]$/.test(tag)) { push('heading', e.innerHTML); continue }
+      if (tag === 'p') { push('paragraph', e.innerHTML); continue }
+      if (tag === 'blockquote') { push('pullquote', e.innerHTML); continue }
       if (tag === 'hr') { out.push({type: 'divider'}); continue }
       if (tag === 'ul' || tag === 'ol') {
         const items = e.querySelectorAll('li').map((li) => clean(li.innerHTML)).filter(Boolean)
@@ -43,10 +57,18 @@ export function htmlToSections(html: string): Section[] {
       }
       walk(e) // div, section, span wrappers from page builders
     }
+    flush()
   }
   walk(parse(html))
-  // Merge repeated text that page builders sometimes print twice, and drop empty dividers at the ends.
+  // Drop text that page builders print twice in a row, and dividers at the ends.
   const sections = out.filter((s, i) => !(s.text && out[i - 1]?.text === s.text))
+  // Short numbered lines ("1. Get your home valued") and short questions followed by an answer
+  // are sub-headings in the original design - mark them as headings for readers and Google.
+  sections.forEach((s, i) => {
+    const next = sections[i + 1]
+    if (s.type !== 'paragraph' || !s.text || s.text.includes('\n') || !next?.text || next.text.length < 60) return
+    if ((/^\d{1,2}[.)]\s+\S/.test(s.text) && s.text.length < 80 && !/[.:]$/.test(s.text)) || (/\?$/.test(s.text) && s.text.length < 110)) s.type = 'heading'
+  })
   while (sections[0]?.type === 'divider') sections.shift()
   while (sections.at(-1)?.type === 'divider') sections.pop()
   return sections.map((s, i) => ({_key: key(`${i}${s.type}${s.text || ''}`), ...s}))
@@ -74,14 +96,16 @@ export function niceSlug(slug: string, title: string) {
 }
 
 // Page-builder leftovers that are not part of the article.
-const JUNK = /^(share( this)?( post| article)?:?|facebook|twitter|linkedin|pinterest|email|print|read more|previous( post)?|next( post)?|tags?:.*|categor(y|ies):.*|posted (in|by|on).*|leave a (reply|comment)|related posts?)$/i
+const JUNK = /^((get|book)( your| a| an)?( free)?( property)? (appraisal|valuation)|contact us( today)?|learn more|find out more|enquire now|call us( now)?|share( this)?( post| article)?:?|facebook|twitter|linkedin|pinterest|email|print|read more|previous( post)?|next( post)?|tags?:.*|categor(y|ies):.*|posted (in|by|on).*|leave a (reply|comment)|related posts?)$/i
 
 /** Remove junk lines and a heading that only repeats the article title (the page already shows it). */
 export function tidySections<T extends {type: string; text?: string}>(sections: T[], title: string): T[] {
-  const norm = (s = '') => s.toLowerCase().replace(/[^a-z0-9]+/g, '')
+  const norm = (s = '') => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '')
+  const t = norm(title)
   return sections.filter((s, i) => {
     if (s.text && JUNK.test(s.text.trim())) return false
-    if (i < 3 && s.type === 'heading' && norm(s.text) === norm(title)) return false
+    // The page already shows the title, so drop the hero copy of it at the top.
+    if (i < 4 && s.text && t.length > 8 && (norm(s.text) === t || norm(s.text).startsWith(t))) return false
     return true
   })
 }
