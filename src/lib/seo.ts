@@ -168,20 +168,32 @@ export function staticPageMetadata(c: CmsContent, path: string): Metadata {
   return buildMetadata(c, {path, title: meta.title, description: meta.description, keywords: meta.keywords, image: page?.heroImage, seo})
 }
 
+/**
+ * A typed SEO title on a property can go stale (sold, or copied from another property).
+ * Keep it only if it names this address, and always show the current status.
+ */
+function propertySeo(seo: SeoFields | undefined, address: string, status: string): SeoFields | undefined {
+  if (!seo?.title) return seo
+  const sameAddress = seo.title.toLowerCase().includes(address.toLowerCase())
+  const title = seo.title.replace(/\b(For Sale|Sold|Under Offer|For Rent|Leased)\b/i, status)
+  return sameAddress ? {...seo, title} : {...seo, title: undefined}
+}
+
 export function listingMetadata(c: CmsContent, l: CmsListing): Metadata {
   const full = `${l.address}, ${l.suburb} ${l.state}`
   const sold = l.status === 'Sold'
+  const statusLabel = sold ? 'Sold' : l.status === 'Under Offer' ? 'Under Offer' : 'For Sale'
   const facts = (l.type === 'Land' ? [l.land] : [`${l.beds} bed`, `${l.baths} bath`, `${l.cars} car`, l.land]).filter(Boolean).join(', ')
   return buildMetadata(c, {
     path: `/listings/${l.slug}`,
-    title: `${l.address}, ${l.suburb} | ${sold ? 'Sold' : l.status === 'Under Offer' ? 'Under Offer' : 'For Sale'} | Canvas Real Estate`,
+    title: `${l.address}, ${l.suburb} | ${statusLabel} | Canvas Real Estate`,
     description: sold
       ? `${l.type} at ${full} sold by Canvas Real Estate. ${facts}.`
       : `${l.type} for sale at ${full}. ${l.price}. ${facts}. Inspect with Canvas Real Estate Geelong.`,
     keywords: [`${l.suburb} property for sale`, `${l.type.toLowerCase()} for sale ${l.suburb}`, `real estate ${l.suburb}`, full],
     image: l.heroImage,
     modifiedTime: l._updatedAt,
-    seo: l.seo,
+    seo: propertySeo(sold && l.seo?.description && !/sold/i.test(l.seo.description) ? {...l.seo, description: undefined} : l.seo, l.address, statusLabel),
   })
 }
 
@@ -193,7 +205,7 @@ export function rentalMetadata(c: CmsContent, r: CmsRental): Metadata {
     description: `${r.type} for rent at ${full} for ${r.rentPw}. ${r.beds} bed, ${r.baths} bath. View availability and apply with Canvas Real Estate.`,
     keywords: [`${r.suburb} rental property`, `${r.type.toLowerCase()} for rent ${r.suburb}`, full],
     image: r.heroImage,
-    seo: r.seo,
+    seo: propertySeo(r.seo, r.address, 'For Rent'),
   })
 }
 
