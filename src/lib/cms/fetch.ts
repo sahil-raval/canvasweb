@@ -44,7 +44,12 @@ export const getContent = cache(async (): Promise<CmsContent> => {
   url.searchParams.set('query', CONTENT_QUERY)
   url.searchParams.set('perspective', 'published')
 
-  const res = await fetch(url, {next: {tags: [CMS_TAG], revalidate: 600}, headers: {Accept: 'application/json'}})
+  // A read token lets the site keep working after the dataset is made private.
+  const token = process.env.SANITY_READ_TOKEN
+  const res = await fetch(url, {
+    next: {tags: [CMS_TAG], revalidate: 600},
+    headers: {Accept: 'application/json', ...(token ? {Authorization: `Bearer ${token}`} : {})},
+  })
   if (!res.ok) throw new Error(`Sanity query failed: ${res.status}`)
   const raw = ((await res.json()) as {result?: Record<string, unknown>}).result ?? {}
   const data = optimiseImages(raw)

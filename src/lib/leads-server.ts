@@ -4,8 +4,11 @@ import {mutate, sanityConfig} from '@/lib/agentbox/sanity-write'
 
 /**
  * Saves a website enquiry as a "Lead" in Sanity.
- * The document ID starts with "lead." - Sanity keeps documents with a dot in their ID private,
- * so leads are only visible to people logged in to Sanity Studio, never on the public API.
+ *
+ * PRIVACY: a public Sanity dataset lets anyone read every document, including ones whose ID
+ * contains a dot. Leads hold names, emails and phone numbers, so they are only saved once the
+ * dataset is private (Sanity Manage > Datasets > production > Private) and LEADS_PRIVATE=true is
+ * set in Vercel together with SANITY_READ_TOKEN. Until then every enquiry still arrives by email.
  */
 export interface LeadInput {
   name: string
@@ -18,7 +21,7 @@ export interface LeadInput {
 }
 
 export async function saveLead(d: LeadInput, problem?: string) {
-  if (!process.env.SANITY_WRITE_TOKEN) return
+  if (!process.env.SANITY_WRITE_TOKEN || process.env.LEADS_PRIVATE !== 'true') return
   const c = d.context
   const clean = (v?: string) => (v ? v.slice(0, 300) : undefined)
   await mutate(sanityConfig(), [

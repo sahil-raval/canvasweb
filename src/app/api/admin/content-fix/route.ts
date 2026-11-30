@@ -132,6 +132,13 @@ export async function GET(req: Request) {
     for (const r of missing) mutations.push({createIfNotExists: {...r, _type: 'review', source: 'Google', featured: true}})
   }
 
+  // Leads must never sit in a public dataset: remove the website-check test lead.
+  const testLeads = await query<string[]>(c, `*[_type == "lead" && tracking.source == "test / qa"]._id`)
+  if (testLeads?.length) {
+    report.push(`<h3>Test leads</h3><ul><li>delete ${testLeads.length} test lead(s)</li></ul>`)
+    for (const id of testLeads) mutations.push({delete: {id}})
+  }
+
   if (apply && mutations.length) {
     for (let i = 0; i < mutations.length; i += 50) await mutate(c, mutations.slice(i, i + 50))
     revalidateTag(CMS_TAG, {expire: 0})
