@@ -32,10 +32,11 @@ export function fixCaps(text: string): string {
   const words = text.split(/(\s+)/)
   const title = text.trim().split(/\s+/).length <= 6
   let first = true
+  const lastWord = words.length - 1 - [...words].reverse().findIndex((w) => !/^\s+$/.test(w))
   let out = words
-    .map((w) => {
+    .map((w, i) => {
       if (/^\s+$/.test(w)) return w
-      const r = fixWord(w, first, title)
+      const r = fixWord(w, first || (title && i === lastWord), title)
       first = /[.!?:]$/.test(w)
       return r
     })

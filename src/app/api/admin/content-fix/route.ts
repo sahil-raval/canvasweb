@@ -31,6 +31,23 @@ const SEO_TITLES: Record<string, string> = {
   about: 'About Canvas Real Estate | Independent Geelong Agents',
 }
 
+const SEO_DESCRIPTIONS: Record<string, string> = {
+  home: 'Canvas Real Estate is an independent real estate agency in Geelong. Sell, buy or rent in Armstrong Creek, Lara, Leopold and greater Geelong. Free appraisals.',
+  rent: 'Rental properties in Geelong and surrounds, managed by Canvas Real Estate. See homes for rent, book an inspection and apply online.',
+  journal: 'Geelong property market updates, selling tips and buying guides from Canvas Real Estate, your local independent real estate agents.',
+  contact: 'Contact Canvas Real Estate in Geelong. Call 0469 131 347 or send an enquiry for a free, no-obligation property appraisal.',
+  about: 'Meet Canvas Real Estate, an independent Geelong agency led by Pooja Patel and Chandra Bhatt. Honest advice and deep local knowledge.',
+}
+// The original placeholder titles/descriptions. Only these are replaced; anything an editor wrote is kept.
+const OLD_TITLE = /^((Home|Rent|Journal|Contact|About) \| Canvas Real Estate|Canvas Real Estate Geelong)$/
+const OLD_DESCRIPTION = [
+  'Canvas Real Estate combines deep local expertise with a genuinely personal approach',
+  'Quality homes available across Geelong and surrounds',
+  'Perspectives on property, place, and the art of living well',
+  "Whether you're ready to sell, searching for your perfect home",
+  'Committed to delivering exceptional property outcomes',
+]
+
 const FAKE_RATING = /5(\.0)?\s*(★|stars?)?\s*google\s*rating/i
 
 /** Returns a cleaned copy of a value and records what changed. */
@@ -83,9 +100,18 @@ export async function GET(req: Request) {
     // SEO titles for the main pages (only when empty, so editors' own titles are kept).
     const slug = (doc.slug as {current?: string} | undefined)?.current
     const seo = (set.seo ?? doc.seo ?? {}) as Record<string, unknown>
-    if (doc._type === 'page' && slug && SEO_TITLES[slug] && !seo.title) {
-      set.seo = {_type: 'seo', ...seo, title: SEO_TITLES[slug]}
-      changes.push(`seo.title: set to "${SEO_TITLES[slug]}"`)
+    if (doc._type === 'page' && slug && SEO_TITLES[slug]) {
+      const next: Record<string, unknown> = {_type: 'seo', ...seo}
+      if (!seo.title || OLD_TITLE.test(String(seo.title))) {
+        next.title = SEO_TITLES[slug]
+        changes.push(`seo.title: "${seo.title || ''}" -> "${SEO_TITLES[slug]}"`)
+      }
+      const d = String(seo.description || '')
+      if (!d || OLD_DESCRIPTION.some((o) => d.startsWith(o))) {
+        next.description = SEO_DESCRIPTIONS[slug]
+        changes.push(`seo.description -> "${SEO_DESCRIPTIONS[slug]}"`)
+      }
+      if (next.title !== seo.title || next.description !== seo.description) set.seo = next
     }
     if (!changes.length) continue
     const label = `${doc._type} ${String(doc.title || doc.name || doc.address || slug || doc._id)}${doc._id.startsWith('drafts.') ? ' (draft)' : ''}`
