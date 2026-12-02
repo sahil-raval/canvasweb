@@ -7,7 +7,8 @@ import { useCms, T } from "@/lib/cms/context";
 import { googleRating } from "@/lib/cms/reviews";
 import { motion } from "framer-motion";
 import RouterLink from "next/link";
-import { MapPin, Phone, Mail, Facebook, Instagram, Linkedin, Youtube, Clock, Shield, Star } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, Shield, Star } from "lucide-react";
+import { socialIcon } from "@/components/SocialIcons";
 import { ContactForm } from "@/components/ContactForm";
 
 
@@ -26,7 +27,6 @@ export default function Contact() {
   const phone = siteSettings.phone || "0469 131 347";
   const email = siteSettings.email || "enquiry@canvasrealestate.com.au";
   const phoneHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
-  const socialIcons = { facebook: Facebook, instagram: Instagram, linkedin: Linkedin, youtube: Youtube };
   return (
     <div className="min-h-screen bg-[#FAF8F5] overflow-x-hidden">
 
@@ -124,11 +124,12 @@ export default function Contact() {
                 {/* Social */}
                 <div>
                   <p className="text-[13px] tracking-[0.04em] font-sans text-white/40 mb-4"><T k="general.followUs" /></p>
-                  <div className="flex gap-3">
-                    {(siteSettings.socialLinks || []).map((social) => {
-                      const Icon = socialIcons[social.platform.toLowerCase() as keyof typeof socialIcons] || Instagram;
+                  <div className="flex flex-wrap gap-3">
+                    {[...(siteSettings.socialLinks || []), ...(siteSettings.googleBusinessProfileUrl && !(siteSettings.socialLinks || []).some((l) => l.url === siteSettings.googleBusinessProfileUrl) ? [{ platform: "Google Business", url: siteSettings.googleBusinessProfileUrl }] : [])].map((social) => {
+                      const Icon = socialIcon(social.platform);
+                      if (!Icon || !social.url) return null;
                       return (
-                      <a key={social.platform} href={social.url} target="_blank" rel="noreferrer" aria-label={social.platform} className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors group">
+                      <a key={social.url} href={social.url} target="_blank" rel="noopener noreferrer me" aria-label={`Canvas Real Estate on ${social.platform}`} className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors group">
                         <Icon className="w-4 h-4 text-white/70 group-hover:text-white transition-colors" />
                       </a>
                     )})}

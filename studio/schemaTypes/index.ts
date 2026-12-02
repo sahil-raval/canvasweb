@@ -697,7 +697,7 @@ const siteSettings = defineType({
     defineField({name: 'serviceArea', title: 'Service area', type: 'string', group: 'business', initialValue: 'Serving all Geelong suburbs'}),
     defineField({name: 'weekdayHours', title: 'Weekday hours', type: 'string', group: 'business', initialValue: 'Mon–Fri: 9am – 6pm'}),
     defineField({name: 'weekendHours', title: 'Weekend hours', type: 'string', group: 'business', initialValue: 'Sat: 10am – 3pm · Sun: By appt.'}),
-    defineField({name: 'socialLinks', title: 'Social links', type: 'array', group: 'social', of: [defineArrayMember({type: 'object', fields: [defineField({name: 'platform', type: 'string', validation: (r) => r.required()}), defineField({name: 'url', type: 'url', validation: (r) => r.required().uri({scheme: ['http', 'https']})})], preview: {select: {title: 'platform', subtitle: 'url'}}})]}),
+    defineField({name: 'socialLinks', title: 'Social links', type: 'array', group: 'social', of: [defineArrayMember({type: 'object', fields: [defineField({name: 'platform', type: 'string', options: {list: ['Facebook', 'Instagram', 'LinkedIn', 'YouTube', 'TikTok', 'X', 'Threads', 'Google Business']}, validation: (r) => r.required()}), defineField({name: 'url', title: 'Full link (https://…)', type: 'url', validation: (r) => r.required().uri({scheme: ['http', 'https']})})], preview: {select: {title: 'platform', subtitle: 'url'}}})]}),
     defineField({name: 'defaultSeo', title: 'Default SEO', type: 'seo', group: 'seo'}),
   ],
   preview: {prepare: () => ({title: 'Canvas Real Estate settings'})},

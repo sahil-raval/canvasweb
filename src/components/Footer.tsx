@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Facebook, Instagram, Linkedin, Youtube, Mail, Phone, MapPin, ArrowRight } from "lucide-react";
+import { Mail, Phone, MapPin, ArrowRight } from "lucide-react";
+import { socialIcon } from "@/components/SocialIcons";
 import { useCms, useT, T } from "@/lib/cms/context";
 import { LEGAL_PAGES } from "@/lib/cms/routes";
 import { googleRating } from "@/lib/cms/reviews";
 import { Stars } from "@/components/Reviews";
 const logoPng = "/images/logo-white.png";
 
-const SOCIAL_ICONS = { facebook: Facebook, instagram: Instagram, linkedin: Linkedin, youtube: Youtube } as const;
 const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
 
 export function Footer() {
@@ -19,9 +19,12 @@ export function Footer() {
   const phone = s.phone || "0469 131 347";
   const email = s.email || "enquiry@canvasrealestate.com.au";
   const a = s.address;
-  const socials = (s.socialLinks ?? [])
-    .map((l) => ({ ...l, Icon: SOCIAL_ICONS[l.platform?.toLowerCase().trim() as keyof typeof SOCIAL_ICONS] }))
-    .filter((l) => l.url && l.Icon);
+  // Social profiles from Site settings > Social, plus the Google Business Profile link.
+  const links = [...(s.socialLinks ?? [])];
+  if (s.googleBusinessProfileUrl && !links.some((l) => l.url === s.googleBusinessProfileUrl)) links.push({ platform: "Google Business", url: s.googleBusinessProfileUrl });
+  const socials = links
+    .map((l) => ({ ...l, Icon: socialIcon(l.platform) }))
+    .filter((l): l is typeof l & { Icon: NonNullable<typeof l.Icon> } => !!l.url && !!l.Icon);
   return (
     <div className="px-4 md:px-8 pb-6 pt-2">
       <footer
@@ -43,7 +46,7 @@ export function Footer() {
               <p className="text-white/60 text-sm leading-relaxed mb-6 max-w-xs">
                 {s.tagline || "Geelong's trusted independent real estate agency, blending local knowledge with modern precision to deliver exceptional results."}
               </p>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 {socials.map(({ Icon, url, platform }) => (
                   <a
                     key={url}

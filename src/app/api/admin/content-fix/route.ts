@@ -13,6 +13,8 @@ import {mutate, query, sanityConfig, uploadFromUrl} from '@/lib/agentbox/sanity-
 import {CMS_TAG} from '@/lib/cms/config'
 import {secretFrom, secretMatches} from '@/lib/security'
 import {fixCaps, isAllCaps} from '@/lib/text-case'
+import {PAGE_DEFAULTS, SITE_DEFAULTS} from '@/lib/cms/page-defaults'
+import {LABEL_GROUPS, labelField} from '@/lib/cms/labels'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 120
@@ -199,6 +201,47 @@ export async function GET(req: Request) {
       mutations.push({patch: {id: about._id, setIfMissing: {aboutContent: {}}}})
       mutations.push({patch: {id: about._id, setIfMissing: {'aboutContent.cta': {}}}})
       mutations.push({patch: {id: about._id, set}})
+    }
+  }
+
+  // Every other page: copy what the website shows into any empty Studio field.
+  const withKeys = (v: unknown) => (Array.isArray(v) ? v.map((x, i) => (x && typeof x === 'object' ? {_key: `d${i + 1}`, ...x} : x)) : v)
+  for (const [slug, fields] of Object.entries(PAGE_DEFAULTS)) {
+    const doc = await query<Record<string, unknown> & {_id: string} | null>(c, `*[_type == "page" && slug.current == $slug && !(_id in path("drafts.**"))][0]`, {slug})
+    if (!doc) { report.push(`<h3>${esc(slug)} page</h3><ul><li>no page in Sanity with this address - skipped</li></ul>`); continue }
+    const set: Record<string, unknown> = {}
+    for (const [path, value] of Object.entries(fields)) if (empty(dig(doc, path))) set[path] = withKeys(value)
+    if (!Object.keys(set).length) continue
+    const parents = [...new Set(Object.keys(set).flatMap((p) => p.split('.').slice(0, -1).map((_, i, a) => a.slice(0, i + 1).join('.'))))].sort((a, b) => a.length - b.length)
+    for (const parent of parents) mutations.push({patch: {id: doc._id, setIfMissing: {[parent]: {}}}})
+    mutations.push({patch: {id: doc._id, set}})
+    report.push(`<h3>${esc(slug)} page (fill empty fields)</h3><ul>${Object.entries(set).map(([p, v]) => `<li>${esc(p.split('.').pop()!)}: ${esc(Array.isArray(v) ? `${v.length} items` : String(v).slice(0, 60))}</li>`).join('')}</ul>`)
+  }
+
+  // Site settings: tagline, Google Business link, social links, and all interface text.
+  const ss = await query<Record<string, unknown> & {_id: string} | null>(c, `*[_type == "siteSettings" && !(_id in path("drafts.**"))][0]`)
+  if (ss) {
+    const set: Record<string, unknown> = {}
+    const notes: string[] = []
+    if (empty(ss.tagline)) { set.tagline = SITE_DEFAULTS.tagline; notes.push('footer tagline') }
+    if (empty(ss.googleBusinessProfileUrl)) { set.googleBusinessProfileUrl = SITE_DEFAULTS.googleBusinessProfileUrl; notes.push('Google Business Profile link') }
+    const socials = (ss.socialLinks as Array<{platform?: string; url?: string}> | undefined) || []
+    const missingSocials = SITE_DEFAULTS.socialLinks.filter((d) => !socials.some((x) => x.platform?.toLowerCase() === d.platform.toLowerCase()))
+    if (missingSocials.length) {
+      set.socialLinks = [...socials, ...missingSocials.map((d, i) => ({_key: `social-${d.platform.toLowerCase()}-${i}`, ...d}))]
+      notes.push(`social links: add ${missingSocials.map((d) => d.platform).join(', ')}`)
+    }
+    const labels = (ss.labels as Record<string, string> | undefined) || {}
+    let labelCount = 0
+    for (const [group, g] of Object.entries(LABEL_GROUPS)) for (const [k, v] of Object.entries(g.labels as Record<string, string>)) {
+      const f = labelField(`${group}.${k}`)
+      if (empty(labels[f])) { set[`labels.${f}`] = v; labelCount++ }
+    }
+    if (labelCount) notes.push(`interface text: ${labelCount} labels`)
+    if (Object.keys(set).length) {
+      if (labelCount) mutations.push({patch: {id: ss._id, setIfMissing: {labels: {}}}})
+      mutations.push({patch: {id: ss._id, set}})
+      report.push(`<h3>Site settings (fill empty fields)</h3><ul>${notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>`)
     }
   }
 
