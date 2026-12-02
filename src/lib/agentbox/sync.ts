@@ -69,6 +69,35 @@ function feedUrl(type: string) {
   return url.toString()
 }
 
+/**
+ * Asks FeedSync to process any new files Agentbox has sent (same as pressing "Process Feed").
+ * FeedSync's own cron link needs no key. Never throws: a slow or failed run is reported, not fatal.
+ */
+export async function processFeed(timeoutMs = 25_000): Promise<{ok: boolean; ms: number; note: string}> {
+  const started = Date.now()
+  const base = process.env.FEEDSYNC_URL?.trim()
+  if (!base) return {ok: false, ms: 0, note: 'FEEDSYNC_URL is not set'}
+  const url = new URL('core/cron.php', base.endsWith('/') ? base : `${base}/`)
+  try {
+    const res = await fetch(url, {cache: 'no-store', signal: AbortSignal.timeout(timeoutMs)})
+    await res.text().catch(() => '')
+    const ms = Date.now() - started
+    return res.ok
+      ? {ok: true, ms, note: `FeedSync processed new Agentbox files (${(ms / 1000).toFixed(1)}s)`}
+      : {ok: false, ms, note: `FeedSync processing returned ${res.status}`}
+  } catch (e) {
+    const ms = Date.now() - started
+    const timedOut = (e as Error).name === 'TimeoutError'
+    return {
+      ok: false,
+      ms,
+      note: timedOut
+        ? 'FeedSync is still processing new files - open this link again in a minute to pick them up'
+        : `FeedSync processing failed: ${(e as Error).message}`,
+    }
+  }
+}
+
 async function fetchFeed(type: string): Promise<FeedProperty[]> {
   const res = await fetch(feedUrl(type), {cache: 'no-store', headers: {Accept: 'application/xml,text/xml'}})
   if (!res.ok) throw new Error(`FeedSync ${type} returned ${res.status}`)

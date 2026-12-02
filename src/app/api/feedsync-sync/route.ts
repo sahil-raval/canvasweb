@@ -4,10 +4,11 @@
  * Copies listings from FeedSync (Agentbox) into Sanity, then refreshes the website cache.
  *   &dry=1    preview only, nothing changes
  *   &force=1  rewrite every listing even if Agentbox has not changed it
+ *   &process=0 skip asking FeedSync to process new Agentbox files first
  * Also accepts `Authorization: Bearer <SYNC_SECRET|CRON_SECRET>` (GitHub Action / cron).
  */
 import {revalidateTag} from 'next/cache'
-import {runSync, type SyncReport} from '@/lib/agentbox/sync'
+import {processFeed, runSync, type SyncReport} from '@/lib/agentbox/sync'
 import {CMS_TAG} from '@/lib/cms/config'
 import {secretFrom, secretMatches} from '@/lib/security'
 
@@ -44,12 +45,20 @@ export async function GET(req: Request) {
   const url = new URL(req.url)
   const wantsHtml = (req.headers.get('accept') || '').includes('text/html')
   try {
+    const dryRun = url.searchParams.get('dry') === '1'
+    // Netlify stops server tasks much sooner than Vercel; the sync carries on from where it stopped next time.
+    const budget = Number(process.env.SYNC_TIME_BUDGET_MS) || (process.env.NETLIFY ? 7_000 : 240_000)
+    // 1. Ask FeedSync to process new Agentbox files (replaces pressing "Process Feed" by hand).
+    const processed = dryRun || url.searchParams.get('process') === '0'
+      ? null
+      : await processFeed(process.env.NETLIFY ? 4_000 : 60_000)
+    // 2. Copy FeedSync's listings into Sanity.
     const report = await runSync({
-      dryRun: url.searchParams.get('dry') === '1',
+      dryRun,
       force: url.searchParams.get('force') === '1',
-      // Netlify stops server tasks much sooner than Vercel; the sync carries on from where it stopped next time.
-      timeBudgetMs: Number(process.env.SYNC_TIME_BUDGET_MS) || (process.env.NETLIFY ? 7_000 : 240_000),
+      timeBudgetMs: Math.max(3_000, budget - (processed?.ms ?? 0)),
     })
+    if (processed && !processed.ok) report.warnings.unshift(processed.note)
     const changed = report.created.length + report.updated.length + report.removed.length > 0
     // Show the new listing data on the website straight away.
     if (!report.dryRun && changed) revalidateTag(CMS_TAG, {expire: 0})
