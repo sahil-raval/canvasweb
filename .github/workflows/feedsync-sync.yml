@@ -1,5 +1,5 @@
-# Runs Step 3 (copy listings from FeedSync to the website) every 15 minutes,
-# so new or changed Agentbox listings appear without anyone opening the sync link.
+# Manual "sync now" button: GitHub repo -> Actions -> Sync Agentbox listings -> Run workflow.
+# (No timed schedule: the daily Vercel Cron in vercel.json handles routine syncing.)
 #
 # Setup: GitHub repo -> Settings -> Secrets and variables -> Actions -> New repository secret
 #   Name:  FEEDSYNC_SYNC_URL
@@ -7,8 +7,6 @@
 name: Sync Agentbox listings
 
 on:
-  schedule:
-    - cron: "*/15 * * * *"
   workflow_dispatch: {}
 
 concurrency:

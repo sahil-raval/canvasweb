@@ -118,7 +118,7 @@ Before the switch:
 1. **Vercel Cron** (vercel.json) calls `/api/feedsync-sync` with `Authorization: Bearer $CRON_SECRET`.
    - Needs `CRON_SECRET` set in Vercel (any random text, 16+ characters).
    - Hobby plan: once a day (19:00 UTC = 6am Geelong). On Pro, change the schedule to `*/15 * * * *`.
-2. **GitHub Action** (.github/workflows/feedsync-sync.yml) every 15 minutes in theory; GitHub often delays it by hours.
+2. **GitHub Action** (.github/workflows/feedsync-sync.yml): manual only (Actions -> Run workflow).
    - Needs the `FEEDSYNC_SYNC_URL` repository secret: `https://<domain>/api/feedsync-sync?key=<SYNC_SECRET>`.
 
 Manual "sync now": open `https://<domain>/api/feedsync-sync?key=<SYNC_SECRET>`.
