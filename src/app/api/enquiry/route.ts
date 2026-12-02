@@ -90,10 +90,13 @@ export async function POST(req: Request) {
     console.error('[enquiry] RESEND_API_KEY not set')
     return Response.json({error: 'Online enquiries are not available right now. Please call us.'}, {status: 503})
   }
-  const {siteSettings} = await getContent()
+  const {siteSettings, agents} = await getContent()
+  const roleOf = (key: string, fallback: string) => agents.find((a) => a.key === key)?.role || fallback
   // Fixed inbox for all website enquiries (not the email shown in Sanity, which an editor could change).
   const to = process.env.ENQUIRY_TO || ENQUIRY_INBOX
   const vars = {
+    poojaRole: roleOf('pooja', 'Director / Licensed Estate Agent'),
+    chandraRole: roleOf('chandra', 'Director'),
     from_name: d.name,
     to_name: d.name.split(' ')[0],
     from_email: d.email,

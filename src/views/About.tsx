@@ -471,6 +471,11 @@ export default function About() {
   /* Manifesto words */
   const manifesto = content?.manifesto || "We believe real estate is not simply about property. It is about the lives, the memories, and the futures taking shape within those walls.";
   const words = manifesto.split(" ");
+  // Name, role, phone and email always come from Studio > Agents.
+  const agentFields = (key: string, img: string, name: string, role: string) => {
+    const a = agents.find((x) => x.key === key)
+    return { img, name: a?.name || name, role: a?.role || role, phone: a?.phone, email: a?.email }
+  };
   const configuredPanels = content?.agentPanels?.flatMap((panel) => panel.agent ? [{
     img: panel.image || panel.agent.photo || (panel.agent.key === "pooja" ? poojaImg : chandraImg),
     name: panel.agent.name, role: panel.agent.role || "Agent",
@@ -551,10 +556,10 @@ export default function About() {
           04 · POOJA — photo left, wine right
       ══════════════════════════════════════════ */}
       {(configuredPanels.length ? configuredPanels : [{
-        img: poojaImg, name: "Pooja Patel", role: "Director & Founder", num: "01", flip: false,
+        ...agentFields("pooja", poojaImg, "Pooja Patel", "Director / Licensed Estate Agent"), num: "01", flip: false,
         bio: ["Pooja Patel is part of a new wave of real estate professionals: dynamic, community-minded, and deeply invested in the region she serves. As Director of Canvas Real Estate, Pooja brings a fresh, client-focused approach to the Geelong property market.", "Her business is proudly local and independent, built on strong relationships, clear communication, and tailored marketing strategies. With a background spanning IT and real estate, Pooja blends modern technology with genuine industry insight to deliver standout results.", "Having moved to Australia as a teenager and grown up in Geelong, Pooja has a deep, personal connection to the community she serves every day. That connection shows in every result she achieves."],
       }, {
-        img: chandraImg, name: "Chandra Bhatt", role: "Director & Co-Founder", num: "02", flip: true,
+        ...agentFields("chandra", chandraImg, "Chandra Bhatt", "Director"), num: "02", flip: true,
         bio: ["Chandrakant (Chandra) Bhatt blends over a decade of industry experience with deep practical knowledge of home building and design, offering clients clear, grounded advice at every stage of their property journey.", "As Director of Canvas Real Estate, Chandra brings a background in residential construction, design functionality, and client service, giving him a unique edge in guiding buyers and sellers with confidence, care, and exceptional insight.", "With a strong history as a Senior New Home Sales Consultant, Chandra has guided hundreds of clients through complex decisions. That expertise gives every Canvas client an unparalleled advantage in Geelong's market."],
       }]).map((panel) => <AgentPanel
         key={panel.num + panel.name}
@@ -819,8 +824,8 @@ export default function About() {
                 name: agent.name,
                 role: agent.role || "Agent",
               })) : [
-                { img: poojaImg,   name: "Pooja Patel",   role: "Director & Founder" },
-                { img: chandraImg, name: "Chandra Bhatt",  role: "Director & Co-Founder" },
+                { img: poojaImg,   name: "Pooja Patel",   role: "Director / Licensed Estate Agent" },
+                { img: chandraImg, name: "Chandra Bhatt",  role: "Director" },
               ]).map((a) => (
                 <div
                   key={a.name}

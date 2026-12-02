@@ -60,7 +60,8 @@ export const getContent = cache(async (): Promise<CmsContent> => {
     rentals: asArray(data.rentals),
     articles: asArray(data.articles),
     pages: asArray(data.pages),
-    agents: asArray(data.agents),
+    // Tidy stray spaces typed into Studio ("Director " -> "Director").
+    agents: asArray<CmsContent['agents'][number]>(data.agents).map((a) => ({...a, role: a.role?.trim()})),
     suburbs: asArray(data.suburbs),
     reviews: asArray(data.reviews),
     landingPages: asArray(data.landingPages),

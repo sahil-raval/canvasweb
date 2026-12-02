@@ -199,7 +199,7 @@ export default function RentalDetail() {
   const cmsAgent = agents.find((agent) => agent.key === rental.agent);
   const agentName  = cmsAgent?.name ?? (rental.agent === "pooja" ? "Pooja Patel" : "Chandra Bhatt");
   const agentImg   = cmsAgent?.photo ?? (rental.agent === "pooja" ? poojaImg : chandraImg);
-  const agentTitle = cmsAgent?.role ?? (rental.agent === "pooja" ? "Director & Founder" : "Director & Co-Founder");
+  const agentTitle = cmsAgent?.role ?? (rental.agent === "pooja" ? "Director / Licensed Estate Agent" : "Director");
   const allImages  = [rental.heroImage, ...rental.gallery];
   const availableNow = rental.available.toLowerCase() === "now";
 

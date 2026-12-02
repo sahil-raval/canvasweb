@@ -191,14 +191,6 @@ export default function Home() {
         </motion.div>
         )}
 
-        {/* Floating active listing badge */}
-        <motion.div
-          initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.4, duration: 0.6 }}
-          className="absolute top-32 right-6 md:right-12 hidden md:flex items-center gap-3 bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl px-4 py-3"
-        >
-          <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-          <span className="text-white text-xs font-semibold font-sans">{listings.length} Active Listings</span>
-        </motion.div>
 
         <div className="container relative z-10 mx-auto px-6 md:px-12 text-center text-white mt-20">
           <motion.p

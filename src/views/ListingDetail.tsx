@@ -301,7 +301,7 @@ export default function ListingDetail() {
       key,
       name: cmsAgent?.name ?? (isPooja ? "Pooja Patel" : "Chandra Bhatt"),
       photo: cmsAgent?.photo ?? (isPooja ? poojaImg : chandraImg),
-      role: cmsAgent?.role ?? (isPooja ? "Director & Founder" : "Director & Co-Founder"),
+      role: cmsAgent?.role ?? (isPooja ? "Director / Licensed Estate Agent" : "Director"),
       phone: cmsAgent?.phone ?? (isPooja ? "0469 131 347" : "0433 907 511"),
       email: cmsAgent?.email ?? "enquiry@canvasrealestate.com.au",
     };

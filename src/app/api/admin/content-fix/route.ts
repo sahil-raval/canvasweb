@@ -9,7 +9,7 @@
  * Safe to run again: it only changes what still needs changing.
  */
 import {revalidateTag} from 'next/cache'
-import {mutate, query, sanityConfig} from '@/lib/agentbox/sanity-write'
+import {mutate, query, sanityConfig, uploadFromUrl} from '@/lib/agentbox/sanity-write'
 import {CMS_TAG} from '@/lib/cms/config'
 import {secretFrom, secretMatches} from '@/lib/security'
 import {fixCaps, isAllCaps} from '@/lib/text-case'
@@ -53,6 +53,37 @@ const GOOGLE_REVIEWS = [
   {_id: 'review-google-monson-c', authorName: 'Monson C.', suburb: 'Charlemont', service: 'Renting', rating: 5, text: 'We really appreciate all the support and help from Pooja and the team at Canvas Real Estate throughout our rental process. The communication was always friendly, professional, and very quick, which made everything smooth and stress-free for our family. Pooja was very helpful, approachable, and supportive at every step, and the whole process was handled efficiently and fast. Thank you again for making our move much easier'},
   {_id: 'review-google-shishtika-k', authorName: 'Shishtika K.', suburb: 'Lara', service: 'Property management', rating: 5, text: 'i had the privilege to work with canvas reality. they had put up my rental property up very quickly in Geelong. Pooja was a very great help.'},
 ]
+
+// What the About page shows today, so every word and photo appears in Studio and can be edited there.
+const ABOUT_PANELS = [
+  {key: 'pooja', number: '01', flip: false, photo: '/images/agent-pooja-new.jpg', bio: [
+    'Pooja Patel is part of a new wave of real estate professionals: dynamic, community-minded, and deeply invested in the region she serves. As Director of Canvas Real Estate, Pooja brings a fresh, client-focused approach to the Geelong property market.',
+    'Her business is proudly local and independent, built on strong relationships, clear communication, and tailored marketing strategies. With a background spanning IT and real estate, Pooja blends modern technology with genuine industry insight to deliver standout results.',
+    'Having moved to Australia as a teenager and grown up in Geelong, Pooja has a deep, personal connection to the community she serves every day. That connection shows in every result she achieves.',
+  ]},
+  {key: 'chandra', number: '02', flip: true, photo: '/images/agent-chandra-new.jpg', bio: [
+    'Chandrakant (Chandra) Bhatt blends over a decade of industry experience with deep practical knowledge of home building and design, offering clients clear, grounded advice at every stage of their property journey.',
+    'As Director of Canvas Real Estate, Chandra brings a background in residential construction, design functionality, and client service, giving him a unique edge in guiding buyers and sellers with confidence, care, and exceptional insight.',
+    'With a strong history as a Senior New Home Sales Consultant, Chandra has guided hundreds of clients through complex decisions. That expertise gives every Canvas client an unparalleled advantage in Geelong\'s market.',
+  ]},
+]
+const ABOUT_TEXT: Record<string, string> = {
+  'aboutContent.manifestoEyebrow': 'Our Belief',
+  'aboutContent.manifesto': 'We believe real estate is not simply about property. It is about the lives, the memories, and the futures taking shape within those walls.',
+  'aboutContent.manifestoCaption': 'canvas real estate · geelong · independent since 2015',
+  'aboutContent.manifestoHint': 'Move your cursor to illuminate',
+  'aboutContent.galleryEyebrow': 'Our Space',
+  'aboutContent.galleryHeading': 'Where we work',
+  'aboutContent.galleryIntro': 'Our Geelong studio is where strategy meets creativity, a space built for the focused work of helping people achieve extraordinary outcomes.',
+  'aboutContent.cta.eyebrow': 'Begin Your Journey',
+  'aboutContent.cta.heading': "Let's write your Geelong story.",
+  'aboutContent.cta.body': 'Book a no-obligation consultation and discover how Canvas Real Estate can deliver exceptional results for your property journey.',
+  'aboutContent.cta.label': 'Book Consultation',
+  'aboutContent.cta.href': '/contact',
+}
+const OFFICE = [['/images/office-1.jpg', 'Canvas office'], ['/images/office-2.jpg', 'Canvas team'], ['/images/office-3.jpg', 'Canvas workspace'], ['/images/office-4.jpg', 'Canvas detail']]
+const dig = (o: unknown, path: string) => path.split('.').reduce<unknown>((v, k) => (v && typeof v === 'object' ? (v as Record<string, unknown>)[k] : undefined), o)
+const empty = (v: unknown) => v == null || v === '' || (Array.isArray(v) && v.length === 0)
 
 const FAKE_RATING = /5(\.0)?\s*(★|stars?)?\s*google\s*rating/i
 
@@ -131,6 +162,49 @@ export async function GET(req: Request) {
     report.push(`<h3>Google reviews</h3><ul>${missing.map((r) => `<li>add review by ${esc(r.authorName)} (${r.rating} stars)</li>`).join('')}</ul>`)
     for (const r of missing) mutations.push({createIfNotExists: {...r, _type: 'review', source: 'Google', featured: true}})
   }
+
+  // About page: copy what the website shows into any empty Studio field.
+  const about = await query<Record<string, unknown> & {_id: string} | null>(c, `*[_type == "page" && slug.current == "about" && !(_id in path("drafts.**"))][0]{_id, aboutContent, aboutValuesEyebrow, aboutValuesHeading, aboutValues}`)
+  const agentIds = (await query<Array<{_id: string; key: string}>>(c, `*[_type == "agent" && !(_id in path("drafts.**"))]{_id, "key": coalesce(key.current, key)}`)) || []
+  if (about) {
+    const set: Record<string, unknown> = {}
+    const notes: string[] = []
+    const site = new URL(req.url).origin
+    const upload = async (path: string) => (apply ? {_type: 'image', asset: {_type: 'reference', _ref: await uploadFromUrl(c, site + path, 'images')}} : {_type: 'image'})
+    for (const [path, value] of Object.entries(ABOUT_TEXT)) if (empty(dig(about, path))) { set[path] = value; notes.push(`${path.split('.').pop()}: "${value.slice(0, 60)}"`) }
+    // The small label above the values heading was typed into the heading box.
+    if (empty(about.aboutValuesEyebrow)) { set.aboutValuesEyebrow = 'What We Stand For'; notes.push('values label: "What We Stand For"') }
+    if (!about.aboutValuesHeading || String(about.aboutValuesHeading).trim().toLowerCase() === 'what we stand for') { set.aboutValuesHeading = 'Our core values'; notes.push('values heading: "Our core values"') }
+    const values = (about.aboutValues as Array<Record<string, unknown>> | undefined) || []
+    if (values.some((v, i) => !v.image || String(v.number) !== String(v.number).trim())) {
+      set.aboutValues = await Promise.all(values.map(async (v, i) => ({...v, number: String(v.number ?? '').trim() || String(i + 1).padStart(2, '0'), image: v.image || (await upload(OFFICE[i % 4][0]))})))
+      notes.push('values: add the hover photos shown on the website')
+    }
+    if (empty(dig(about, 'aboutContent.gallery'))) {
+      set['aboutContent.gallery'] = await Promise.all(OFFICE.map(async ([src, alt], i) => ({_key: `office${i + 1}`, _type: 'object', image: await upload(src), alt})))
+      notes.push('gallery: add the 4 office photos')
+    }
+    if (empty(dig(about, 'aboutContent.agentPanels'))) {
+      const panels = []
+      for (const p of ABOUT_PANELS) {
+        const agent = agentIds.find((a) => a.key === p.key)
+        if (!agent) continue
+        panels.push({_key: `panel-${p.key}`, _type: 'object', agent: {_type: 'reference', _ref: agent._id}, number: p.number, flip: p.flip, image: await upload(p.photo), bio: p.bio})
+        notes.push(`agent panel ${p.number}: ${p.key} with full profile (${p.bio.length} paragraphs) and photo`)
+      }
+      if (panels.length) set['aboutContent.agentPanels'] = panels
+    }
+    if (Object.keys(set).length) {
+      report.push(`<h3>About page (fill empty fields)</h3><ul>${notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>`)
+      mutations.push({patch: {id: about._id, setIfMissing: {aboutContent: {}}}})
+      mutations.push({patch: {id: about._id, setIfMissing: {'aboutContent.cta': {}}}})
+      mutations.push({patch: {id: about._id, set}})
+    }
+  }
+
+  // Agent roles: remove stray spaces typed into Studio.
+  const roles = (await query<Array<{_id: string; role?: string}>>(c, `*[_type == "agent" && !(_id in path("drafts.**")) && defined(role)]{_id, role}`)) || []
+  for (const r of roles) if (r.role && r.role !== r.role.trim()) mutations.push({patch: {id: r._id, set: {role: r.role.trim()}}})
 
   // Leads must never sit in a public dataset: remove the website-check test lead.
   const testLeads = await query<string[]>(c, `*[_type == "lead" && tracking.source == "test / qa"]._id`)

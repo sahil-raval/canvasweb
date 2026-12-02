@@ -141,7 +141,7 @@ export default function Contact() {
                 <p className="text-[13px] tracking-[0.04em] font-sans text-white/40 mb-5"><T k="general.yourAgents" /></p>
                 <div className="flex gap-3">
                   {(agents.length > 0 ? agents.slice(0, 2) : [
-                    { key: "pooja", name: "Pooja Patel", role: "Director", photo: poojaImg },
+                    { key: "pooja", name: "Pooja Patel", role: "Director / Licensed Estate Agent", photo: poojaImg },
                     { key: "chandra", name: "Chandra Bhatt", role: "Director", photo: chandraImg },
                   ]).map((agent) => (
                     <div key={agent.key} className="flex-1 bg-white/8 rounded-2xl p-3 flex items-center gap-3 border border-white/10">
