@@ -14,8 +14,8 @@ export const maxDuration = 120
 const PATHS: Record<string, string> = {home: '/', listings: '/listings', sold: '/sold', rent: '/rent', about: '/about', contact: '/contact', journal: '/journal'}
 // Keys that hold links, ids, images or settings rather than visible text.
 const SKIP = /^(_|slug$|href$|.*Href$|seo$|image$|heroImage$|gallery$|asset$|agent$|icon$|flip$|number$|title$|categoryColor$)/
-// Text that only appears in some situations (no results, no upcoming rentals, a hover hint).
-const CONDITIONAL = /(empty|filteredEmpty|upcoming|manifestoHint|noResults)/i
+// Text that only appears in some situations (no results, no rentals available now, a hover hint).
+const CONDITIONAL = /(empty|filteredEmpty|upcoming|available|manifestoHint|noResults)/i
 
 const norm = (s: string) =>
   s

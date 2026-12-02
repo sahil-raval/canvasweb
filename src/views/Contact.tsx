@@ -53,6 +53,16 @@ export default function Contact() {
             <p className="text-white/65 text-lg font-sans leading-relaxed">
               {page?.intro || "Whether you're ready to sell, searching for your perfect home, or simply want to understand what your property is worth. We'd love to hear from you."}
             </p>
+            {/* Primary action: Pages > Contact > Primary action label / path (defaults to calling us) */}
+            {page?.ctaLabel && (
+              <a
+                href={page.ctaHref || phoneHref}
+                className="inline-flex items-center gap-2 mt-8 bg-white text-[#371628] font-semibold font-sans text-sm px-8 py-3.5 rounded-full hover:bg-[#FAF8F5] transition-colors"
+              >
+                <Phone className="w-4 h-4" strokeWidth={1.75} />
+                {page.ctaLabel} <span className="text-[#371628]/60">· {phone}</span>
+              </a>
+            )}
             {/* Trust points */}
             <div className="flex flex-wrap justify-center gap-6 mt-10">
               {trustPoints.map((t, i) => (
