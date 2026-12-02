@@ -1,0 +1,11 @@
+# Netlify: build the whole website from the repo root (the Studio is built inside it, into public/studio).
+[build]
+  base = ""
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[functions]
+  directory = "netlify/functions"

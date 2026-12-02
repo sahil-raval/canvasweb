@@ -69,8 +69,8 @@ const nextConfig: NextConfig = {
       {source: '/:path*', headers: securityHeaders},
       // The website only loads its own code and Sanity images. Studio is excluded: it talks to the Sanity API.
       {source: '/((?!studio).*)', headers: [{key: 'Content-Security-Policy', value: contentSecurityPolicy}]},
-      // The temporary *.vercel.app address must not compete with canvasrealestate.com.au in Google.
-      {source: '/:path*', has: [{type: 'host', value: '.*\\.vercel\\.app'}], headers: [{key: 'X-Robots-Tag', value: 'noindex, nofollow'}]},
+      // Temporary hosting addresses (*.vercel.app, *.netlify.app) must not compete with canvasrealestate.com.au in Google.
+      {source: '/:path*', has: [{type: 'host', value: '.*\\.(vercel|netlify)\\.app'}], headers: [{key: 'X-Robots-Tag', value: 'noindex, nofollow'}]},
     ]
   },
 }

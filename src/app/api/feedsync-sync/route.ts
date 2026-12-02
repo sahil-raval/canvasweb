@@ -47,7 +47,8 @@ export async function GET(req: Request) {
     const report = await runSync({
       dryRun: url.searchParams.get('dry') === '1',
       force: url.searchParams.get('force') === '1',
-      timeBudgetMs: 240_000,
+      // Netlify stops server tasks much sooner than Vercel; the sync carries on from where it stopped next time.
+      timeBudgetMs: Number(process.env.SYNC_TIME_BUDGET_MS) || (process.env.NETLIFY ? 7_000 : 240_000),
     })
     const changed = report.created.length + report.updated.length + report.removed.length > 0
     // Show the new listing data on the website straight away.
