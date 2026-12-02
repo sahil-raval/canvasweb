@@ -208,7 +208,14 @@ export async function GET(req: Request) {
   const withKeys = (v: unknown) => (Array.isArray(v) ? v.map((x, i) => (x && typeof x === 'object' ? {_key: `d${i + 1}`, ...x} : x)) : v)
   for (const [slug, fields] of Object.entries(PAGE_DEFAULTS)) {
     const doc = await query<Record<string, unknown> & {_id: string} | null>(c, `*[_type == "page" && slug.current == $slug && !(_id in path("drafts.**"))][0]`, {slug})
-    if (!doc) { report.push(`<h3>${esc(slug)} page</h3><ul><li>no page in Sanity with this address - skipped</li></ul>`); continue }
+    if (!doc) {
+      // The Sold page has no Sanity document yet: create it with what the website shows.
+      if (slug === 'sold') {
+        mutations.push({createIfNotExists: {_id: 'page-sold', _type: 'page', title: 'Sold', slug: {_type: 'slug', current: 'sold'}, ...fields}})
+        report.push(`<h3>sold page</h3><ul><li>create the Sold page in Sanity with its heading, label and introduction</li></ul>`)
+      } else report.push(`<h3>${esc(slug)} page</h3><ul><li>no page in Sanity with this address - skipped</li></ul>`)
+      continue
+    }
     const set: Record<string, unknown> = {}
     for (const [path, value] of Object.entries(fields)) if (empty(dig(doc, path))) set[path] = withKeys(value)
     if (!Object.keys(set).length) continue
