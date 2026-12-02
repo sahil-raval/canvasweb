@@ -13,8 +13,9 @@ export interface SanityConfig {
 }
 
 export function sanityConfig(): SanityConfig {
-  const projectId = process.env.SANITY_PROJECT_ID || process.env.VITE_SANITY_PROJECT_ID || 'edbqqkej'
-  const dataset = process.env.SANITY_DATASET || process.env.VITE_SANITY_DATASET || 'production'
+  // Sanity IDs and dataset names are always lower case; tidy typing slips like "PRODUCTION" or a trailing space.
+  const projectId = (process.env.SANITY_PROJECT_ID || process.env.VITE_SANITY_PROJECT_ID || 'edbqqkej').trim().toLowerCase()
+  const dataset = (process.env.SANITY_DATASET || process.env.VITE_SANITY_DATASET || 'production').trim().toLowerCase()
   const token = process.env.SANITY_WRITE_TOKEN || ''
   if (!token) throw new Error('SANITY_WRITE_TOKEN is not set')
   return {projectId, dataset, token}
