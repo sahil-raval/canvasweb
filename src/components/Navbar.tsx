@@ -65,12 +65,12 @@ export function Navbar() {
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center gap-7">
+            <nav className="hidden lg:flex items-center gap-5 xl:gap-7">
               {navLinks.map((link) => (
                 <Link
                   key={link.label}
                   href={link.href}
-                  className="text-sm font-medium tracking-wide text-[#371628]/80 hover:text-[#371628] transition-colors relative group"
+                  className="whitespace-nowrap text-sm font-medium tracking-wide text-[#371628]/80 hover:text-[#371628] transition-colors relative group"
                 >
                   {link.label}
                   <span className="absolute -bottom-0.5 left-0 w-0 h-0.5 bg-[#371628] rounded-full transition-all duration-300 group-hover:w-full" />
@@ -79,13 +79,14 @@ export function Navbar() {
             </nav>
 
             {/* CTA */}
-            <div className="hidden md:flex items-center gap-3">
-              <a href={phoneHref} className="flex items-center gap-2 text-[#371628] text-sm font-medium hover:opacity-70 transition-opacity">
+            <div className="hidden lg:flex items-center gap-3">
+              {/* Small laptops: phone icon only, so the menu stays on one line. */}
+              <a href={phoneHref} aria-label={`Call ${phone}`} className="flex items-center gap-2 whitespace-nowrap text-[#371628] text-sm font-medium hover:opacity-70 transition-opacity">
                 <Phone className="w-4 h-4" />
-                {phone}
+                <span className="hidden xl:inline">{phone}</span>
               </a>
               <Link href="/contact">
-                <button className="bg-[#371628] text-white text-sm font-semibold px-6 py-2.5 rounded-xl hover:bg-[#2d1020] active:scale-95 transition-all duration-200 shadow-md shadow-[#371628]/20">
+                <button className="whitespace-nowrap bg-[#371628] text-white text-sm font-semibold px-6 py-2.5 rounded-xl hover:bg-[#2d1020] active:scale-95 transition-all duration-200 shadow-md shadow-[#371628]/20">
                   <T k="general.navButton" />
                 </button>
               </Link>
@@ -93,7 +94,7 @@ export function Navbar() {
 
             {/* Mobile Toggle */}
             <button
-              className="md:hidden p-2 rounded-xl text-[#371628] hover:bg-[#371628]/5 transition-colors"
+              className="lg:hidden p-2 rounded-xl text-[#371628] hover:bg-[#371628]/5 transition-colors"
               onClick={() => setMobileMenuOpen(true)}
             >
               <Menu className="w-6 h-6" />
