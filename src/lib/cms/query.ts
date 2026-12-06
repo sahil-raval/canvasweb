@@ -95,6 +95,8 @@ export const CONTENT_QUERY = `{
     leaseLength, beds, baths, cars, land, type, furnished, petsConsidered,
     "heroImage": heroImage.asset->url, "gallery": gallery[].asset->url,
     description, features, "agent": coalesce(agent->key.current, agent->key),
+    "floorPlanImage": floorPlanImage.asset->url,
+    "floorPlanPdf": floorPlanPdf.asset->url,
     "seo": seo${SEO}
   },
   "articles": *[_type == "journalArticle" && defined(slug.current)] | order(publishedAt desc){

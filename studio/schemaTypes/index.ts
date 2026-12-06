@@ -231,6 +231,8 @@ const rental = defineType({
     defineField({name: 'leaseLength', title: 'Lease length', type: 'string', group: 'rental'}),
     defineField({name: 'furnished', type: 'boolean', group: 'rental', initialValue: false}),
     defineField({name: 'petsConsidered', title: 'Pets considered', type: 'boolean', group: 'rental', initialValue: false}),
+    defineField({name: 'floorPlanImage', title: 'Floor Plan Image', type: 'image', group: 'media', description: 'Upload a JPG or PNG to show the floor plan on the rental page.', options: {hotspot: false, accept: 'image/jpeg,image/png'}}),
+    defineField({name: 'floorPlanPdf', title: 'Floor Plan PDF', type: 'file', group: 'media', description: 'Optional PDF for visitors to open or download.', options: {accept: 'application/pdf'}}),
     ...feedFields,
   ],
   preview: {select: {title: 'address', subtitle: 'suburb', media: 'heroImage'}},

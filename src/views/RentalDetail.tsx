@@ -7,7 +7,7 @@ import { useParams } from "next/navigation";
 import {
   Bed, Bath, Car, ArrowLeft, Phone, Mail, ArrowRight,
   Maximize2, Home, MapPin, Check, ChevronLeft, ChevronRight, X,
-  Calendar, Shield, PawPrint, Sofa,
+  Calendar, Shield, PawPrint, Sofa, ExternalLink,
 } from "lucide-react";
 import { leadContext, trackLead } from "@/lib/leads";
 import { useCms, useT, T } from "@/lib/cms/context";
@@ -423,6 +423,30 @@ export default function RentalDetail() {
                     </div>
                   </div>
                 </FadeUp>
+
+                {/* Floor plan card */}
+                {(rental.floorPlanImage || rental.floorPlanPdf) && (
+                  <FadeUp delay={0.03}>
+                    <div className="border border-[#371628]/10 p-7 bg-white">
+                      <Eyebrow><T k="listing.propertyDocument" /></Eyebrow>
+                      <h3 className="font-serif text-[#2a1f25] text-2xl leading-tight mt-2 mb-5"><T k="listing.floorPlan" /></h3>
+                      {rental.floorPlanImage && (
+                        <a href={rental.floorPlanImage} target="_blank" rel="noopener noreferrer" className="block bg-[#FAF8F5] border border-[#371628]/8 p-3">
+                          <img loading="lazy" decoding="async" src={rental.floorPlanImage}
+                            alt={`Floor plan for ${rental.address}, ${rental.suburb}`}
+                            className="w-full h-auto max-h-[360px] object-contain" />
+                        </a>
+                      )}
+                      {rental.floorPlanPdf && (
+                        <a href={rental.floorPlanPdf} target="_blank" rel="noopener noreferrer"
+                          className={`${rental.floorPlanImage ? "mt-4" : ""} w-full min-h-11 px-5 inline-flex items-center justify-between gap-4 bg-[#371628] text-white hover:bg-[#2a1f25] transition-colors`}>
+                          <span className="text-[12px] tracking-[0.04em] font-semibold font-sans"><T k="listing.viewFloorPlanPdf" /></span>
+                          <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.6} />
+                        </a>
+                      )}
+                    </div>
+                  </FadeUp>
+                )}
 
                 {/* Agent card */}
                 <FadeUp delay={0.06}>

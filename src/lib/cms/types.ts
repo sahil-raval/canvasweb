@@ -62,6 +62,8 @@ export interface Rental {
   gallery: string[];
   description: string[];
   features: string[];
+  floorPlanImage?: string;
+  floorPlanPdf?: string;
   agent: string;
 }
 
