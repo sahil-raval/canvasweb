@@ -46,7 +46,6 @@ export default function Contact() {
         </div>
         <div className="container mx-auto px-6 md:px-12 relative z-10">
           <motion.div initial={{ y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="text-center max-w-3xl mx-auto">
-            <p className="text-[13px] tracking-[0.04em] text-white/50 font-semibold font-sans mb-5">{page?.eyebrow || "We're Here For You"}</p>
             <h1 className="text-5xl md:text-6xl font-serif font-normal text-white leading-tight mb-6">
               {page?.heading || "Let's Start the Conversation"}
             </h1>
@@ -169,7 +168,6 @@ export default function Contact() {
 
             {/* Right — Form */}
             <div className="lg:col-span-3 p-10 md:p-14">
-              <p className="text-[13px] tracking-[0.04em] text-[#371628]/60 font-semibold font-sans mb-2">{cc.formEyebrow || "Enquiry Form"}</p>
               <h2 className="text-2xl font-serif font-normal text-gray-900 mb-8">{cc.formHeading || "Tell Us What You Need"}</h2>
               <ContactForm />
             </div>

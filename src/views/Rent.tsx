@@ -165,13 +165,6 @@ export default function Rent() {
         />
 
         <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-16 relative z-10">
-          <motion.p
-            className="text-[12px] tracking-[0.04em] text-white/35 font-semibold font-sans mb-5"
-            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.1 }}
-          >
-            {page?.eyebrow || "Canvas Real Estate"}
-          </motion.p>
 
           <motion.h1
             className="font-serif font-normal text-[#FAF8F5] leading-[1.04] mb-6"
@@ -202,7 +195,6 @@ export default function Rent() {
 
       {/* ── PROCESS STRIP ── */}
       <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-16 pt-10 pb-2">
-        <p className="text-[12px] tracking-[0.04em] text-[#371628]/35 font-semibold">{content?.processEyebrow || "How It Works"}</p>
         <h2 className="font-serif text-2xl text-[#2a1f25] mt-2">{content?.processHeading || "Your next home, made simple"}</h2>
       </div>
       <div className="bg-white border-b border-[#371628]/8">
@@ -236,9 +228,6 @@ export default function Rent() {
         <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-16 pt-20 pb-8">
           <FadeUp className="flex items-center gap-5 mb-12">
             <div>
-              <p className="text-[12px] tracking-[0.04em] text-[#371628]/35 font-semibold font-sans mb-2">
-                 {content?.availableEyebrow || "Immediate Availability"}
-              </p>
               <h2 className="font-serif font-normal text-[#2a1f25]" style={{ fontSize: "clamp(1.6rem, 3vw, 2.4rem)" }}>
                  {content?.availableHeading || "Available now"}
               </h2>
@@ -265,9 +254,6 @@ export default function Rent() {
         <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-16 pt-16 pb-20">
           <FadeUp className="flex items-center gap-5 mb-12">
             <div>
-              <p className="text-[12px] tracking-[0.04em] text-[#371628]/35 font-semibold font-sans mb-2">
-                 {content?.upcomingEyebrow || "Coming Soon"}
-              </p>
               <h2 className="font-serif font-normal text-[#2a1f25]" style={{ fontSize: "clamp(1.6rem, 3vw, 2.4rem)" }}>
                  {content?.upcomingHeading || "Upcoming Rentals"}
               </h2>
@@ -299,9 +285,6 @@ export default function Rent() {
             <div className="absolute bottom-0 left-0 right-0 h-px bg-white/8" />
 
             <div className="relative max-w-2xl">
-              <p className="text-[12px] tracking-[0.04em] text-white/30 font-semibold font-sans mb-5">
-                {content?.cta?.eyebrow || "Property Management"}
-              </p>
               <h2
                 className="font-serif font-normal text-[#FAF8F5] leading-[1.08] mb-6"
                 style={{ fontSize: "clamp(1.8rem, 3.5vw, 3rem)" }}

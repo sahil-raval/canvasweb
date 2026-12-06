@@ -14,7 +14,6 @@ export default async function Page() {
     <div className="min-h-screen bg-[#FAF8F5]">
       <section className="pb-16 pt-36" style={{background: 'linear-gradient(145deg, #371628 0%, #1a0d14 100%)'}}>
         <div className="container mx-auto px-6 md:px-12">
-          <p className="mb-4 font-sans text-[13px] font-semibold tracking-[0.04em] text-white/50"><T k="suburb.indexEyebrow" /></p>
           <h1 className="mb-4 font-serif text-5xl font-normal text-white md:text-6xl"><T k="suburb.indexHeading" /></h1>
           <p className="max-w-xl font-sans text-lg text-white/65"><T k="suburb.indexIntro" /></p>
         </div>

@@ -416,14 +416,6 @@ function Hero({
       />
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-16 relative z-10">
-        <motion.p
-          className="text-[12px] tracking-[0.04em] text-white/35 font-semibold font-sans mb-5"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.1 }}
-        >
-          {eyebrow || "Canvas Real Estate"}
-        </motion.p>
 
         <motion.h1
           className="font-serif font-normal text-[#FAF8F5] leading-[1.04] mb-6"
@@ -551,7 +543,6 @@ export default function Journal() {
                 </FadeUp>
                 <FadeUp delay={0.07}>
                   <div className="flex flex-col justify-center px-10 py-12 h-full">
-                     <Eyebrow>{content?.exploreEyebrow || "Explore further"}</Eyebrow>
                     <p
                       className="font-serif font-normal text-[#371628] leading-[1.22] mt-5 mb-5"
                       style={{ fontSize: "clamp(1.15rem, 1.9vw, 1.5rem)" }}

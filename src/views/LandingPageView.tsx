@@ -33,12 +33,9 @@ function CtaLink({cta, variant = 'dark'}: {cta?: LpCta | null; variant?: 'dark' 
 }
 
 function Heading({s, light = false, center = false, as: Tag = 'h2'}: {s: LpSection; light?: boolean; center?: boolean; as?: 'h1' | 'h2'}) {
-  if (!s.eyebrow && !s.heading) return null
+  if (!s.heading) return null
   return (
     <div className={`mb-10 ${center ? 'mx-auto max-w-2xl text-center' : ''}`}>
-      {s.eyebrow && (
-        <p className={`mb-3 font-sans text-[13px] font-semibold tracking-[0.04em] ${light ? 'text-white/55' : 'text-[#371628]/50'}`}>{s.eyebrow}</p>
-      )}
       {s.heading && (
         <Tag className={`font-serif text-3xl font-normal leading-tight md:text-5xl ${light ? 'text-white' : 'text-[#2a1f25]'}`}>{s.heading}</Tag>
       )}
@@ -59,7 +56,6 @@ function Hero({s, isFirst}: {s: LpSection; isFirst: boolean}) {
       )}
       <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/40 to-black/70" />
       <div className="container relative z-10 mx-auto px-6 md:px-12">
-        {s.eyebrow && <p className="mb-4 font-sans text-[13px] font-semibold tracking-[0.04em] text-white/70">{s.eyebrow}</p>}
         {s.heading && <Tag className="mb-6 max-w-4xl font-serif text-5xl font-normal leading-[1.05] text-white md:text-7xl">{s.heading}</Tag>}
         {s.subheading && <p className="mb-10 max-w-2xl font-sans text-lg font-light leading-relaxed text-white/80 md:text-xl">{s.subheading}</p>}
         <div className="flex flex-wrap gap-4">

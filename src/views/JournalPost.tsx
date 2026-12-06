@@ -416,7 +416,6 @@ export default function JournalPost() {
             <FadeIn>
               <div className="flex items-end justify-between mb-1">
                 <div>
-                  <Eyebrow><T k="journal.continueReading" /></Eyebrow>
                   <h2
                     className="font-serif font-normal text-[#371628] mt-3"
                     style={{ fontSize: "clamp(1.5rem, 2.8vw, 2.1rem)" }}

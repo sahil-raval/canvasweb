@@ -71,7 +71,6 @@ function ListingsView({ mode }: { mode: "current" | "sold" }) {
         </div>
         <div className="container mx-auto px-6 md:px-12 relative z-10">
           <motion.div initial={{ y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <p className="text-[13px] tracking-[0.04em] text-white/50 font-semibold font-sans mb-4">{page?.eyebrow || (sold ? "Recent Results" : "Geelong Properties")}</p>
             <h1 className="text-5xl md:text-6xl font-serif font-normal text-white mb-4">{page?.heading || (sold ? "Sold Properties" : "Current Listings")}</h1>
             <p className="text-white/65 text-lg font-sans max-w-xl mb-10">
               {page?.intro || (sold
@@ -154,7 +153,6 @@ function ListingsView({ mode }: { mode: "current" | "sold" }) {
         >
           <div className="absolute inset-0 opacity-5" style={{ backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)", backgroundSize: "40px 40px" }} />
           <div className="relative z-10">
-            <p className="text-[13px] tracking-[0.04em] text-white/50 font-semibold font-sans mb-4">{lc.offMarketEyebrow || "Exclusive Access"}</p>
             <h2 className="text-3xl md:text-4xl font-serif mb-4">{lc.offMarketHeading || "Can't Find What You're Looking For?"}</h2>
             <p className="text-white/65 text-base font-light mb-8 max-w-xl mx-auto leading-relaxed">
               {lc.offMarketBody || "We have access to off-market properties and upcoming listings before they hit the public market. Tell us what you need."}

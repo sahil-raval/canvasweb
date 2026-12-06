@@ -66,7 +66,6 @@ function PropertyDocumentCard({
             <Icon className="w-5 h-5 text-[#371628]" strokeWidth={1.4} />
           </div>
           <div>
-            <Eyebrow>{eyebrow}</Eyebrow>
             <h3 className="font-serif text-[#2a1f25] text-xl leading-tight mt-2">{title}</h3>
           </div>
         </div>
@@ -100,7 +99,6 @@ function FloorPlanCard({
   return (
     <FadeUp>
       <div className="border border-[#371628]/10 p-7 bg-white">
-        <Eyebrow><T k="listing.propertyDocument" /></Eyebrow>
         <h3 className="font-serif text-[#2a1f25] text-2xl leading-tight mt-2 mb-5"><T k="listing.floorPlan" /></h3>
         {imageUrl && (
           <a href={imageUrl} target="_blank" rel="noopener noreferrer" className="block bg-[#FAF8F5] border border-[#371628]/8 p-3">
@@ -580,7 +578,6 @@ export default function ListingDetail() {
         <div className="max-w-7xl mx-auto px-6 md:px-10">
           <FadeUp className="flex items-end justify-between mb-10">
             <div>
-              <Eyebrow><T k="listing.continueBrowsing" /></Eyebrow>
               <h2 className="font-serif text-[#2a1f25] mt-2" style={{ fontSize: "clamp(1.5rem, 3vw, 2.2rem)", fontWeight: 400 }}>
                 <T k="listing.moreProperties" />
               </h2>

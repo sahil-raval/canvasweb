@@ -346,17 +346,6 @@ function ManifestoSection({
       {/* ── MAIN CONTENT ── */}
       <div className="relative z-10 max-w-5xl mx-auto px-8 md:px-16 text-center">
 
-        {/* Eyebrow */}
-        <motion.p
-          className="text-[12px] tracking-[0.04em] font-sans font-semibold mb-16"
-          style={{ color: "rgba(250,248,245,0.35)" }}
-          initial={{ opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.9 }}
-        >
-          {eyebrow}
-        </motion.p>
 
         {/* Quote — dim base always visible (cream at low opacity on wine) */}
         <div className="relative">
@@ -510,13 +499,6 @@ export default function About() {
         />
 
         <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-16 relative z-10">
-          <motion.p
-            className="text-[12px] tracking-[0.04em] text-white/35 font-semibold font-sans mb-5"
-            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.1 }}
-          >
-            {page?.eyebrow || "Canvas Real Estate"}
-          </motion.p>
 
           <motion.h1
             className="font-serif font-normal text-[#FAF8F5] leading-[1.04] mb-6"
@@ -604,11 +586,6 @@ export default function About() {
 
             {/* Left — sticky heading + hover image */}
             <div className="lg:col-span-4 lg:sticky lg:top-36">
-              <FadeUp>
-                <p className="text-[13px] tracking-[0.04em] text-[#371628]/40 font-semibold font-sans mb-6">
-                  {content?.valuesEyebrow || "What We Stand For"}
-                </p>
-              </FadeUp>
 
               {/* Mobile: plain heading */}
               <div className="lg:hidden mb-2">
@@ -718,11 +695,6 @@ export default function About() {
         <div className="max-w-6xl mx-auto px-8 md:px-14">
           <div className="flex flex-col md:flex-row justify-between items-end mb-14 gap-6">
             <div>
-              <FadeUp>
-                <p className="text-[13px] tracking-[0.04em] text-[#371628]/40 font-semibold font-sans mb-5">
-                  {content?.galleryEyebrow || "Our Space"}
-                </p>
-              </FadeUp>
               <HeadingReveal>
                 <h2 className="font-serif font-normal text-gray-900"
                   style={{ fontSize: "clamp(2rem, 4vw, 3rem)" }}>
@@ -778,11 +750,6 @@ export default function About() {
         </svg>
 
         <div className="relative z-10 max-w-3xl mx-auto px-8 md:px-14 text-center">
-          <FadeUp>
-            <p className="text-[13px] tracking-[0.04em] text-white/35 font-semibold font-sans mb-8">
-              {content?.cta?.eyebrow || "Begin Your Journey"}
-            </p>
-          </FadeUp>
 
           <HeadingReveal>
             <h2 className="font-serif font-normal text-white leading-[1.05] mb-8"

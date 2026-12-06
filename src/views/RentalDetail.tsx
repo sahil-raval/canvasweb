@@ -428,7 +428,6 @@ export default function RentalDetail() {
                 {(rental.floorPlanImage || rental.floorPlanPdf) && (
                   <FadeUp delay={0.03}>
                     <div className="border border-[#371628]/10 p-7 bg-white">
-                      <Eyebrow><T k="listing.propertyDocument" /></Eyebrow>
                       <h3 className="font-serif text-[#2a1f25] text-2xl leading-tight mt-2 mb-5"><T k="listing.floorPlan" /></h3>
                       {rental.floorPlanImage && (
                         <a href={rental.floorPlanImage} target="_blank" rel="noopener noreferrer" className="block bg-[#FAF8F5] border border-[#371628]/8 p-3">
@@ -513,7 +512,6 @@ export default function RentalDetail() {
         <div className="max-w-7xl mx-auto px-6 md:px-10">
           <FadeUp className="flex items-end justify-between mb-10">
             <div>
-              <Eyebrow><T k="listing.continueBrowsing" /></Eyebrow>
               <h2 className="font-serif text-[#2a1f25] mt-2" style={{ fontSize: "clamp(1.5rem, 3vw, 2.2rem)", fontWeight: 400 }}>
                 <T k="rental.moreRentals" />
               </h2>
