@@ -12,3 +12,10 @@
 
 [functions]
   directory = "netlify/functions"
+
+# Sanity Studio is a single-page app in public/studio. Its real files are served as normal;
+# any other /studio address (for example after a page refresh) loads the Studio app.
+[[redirects]]
+  from = "/studio/*"
+  to = "/studio/index.html"
+  status = 200
